@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "journalTitle": "Journal des Archives du Musée (2006–2046)",
+  "journalSubtitle": "Consultez ces entrées pour répondre aux soupçons de l’Inspecteur Turing-46. Ajoutez de nouveaux événements ci-dessous pour étendre l’interrogatoire.",
+  "events": [
+    {
+      "id": "gen-ai",
+      "year": "2023–2046",
+      "title": "L’essor de l’IA générative & Vingt Watts",
+      "topicTag": "IA Générative",
+      "mark": "Archives & Souvenir de 2046",
+      "museumRoom": "Salle 3 — Vingt Watts",
+      "people": "Fei-Fei Li & 49 000 annotateurs humains d’ImageNet",
+      "turnRange": [1, 2],
+      "summary": "En 2023, l’IA générative a soudainement commencé à rédiger des dissertations, écrire des e-mails et réussir des examens… tout en dessinant des mains humaines à six doigts, déclenchant une panique mondiale sur qui était vraiment humain. Pourtant, dès le départ (ImageNet, 2007–2010), 49 000 annotateurs humains de 167 pays ont étiqueté les images à la main.",
+      "futureNote": "En 2031–2046, face à l’effondrement des modèles nourris d’IA, les textes écrits sans aide reçoivent le label « 100 % humain » (comme le bio) et sont conservés dans le Coffre de la Pensée Humaine. Et alors qu’un modèle de 2025 consommait une centrale électrique, le cerveau humain tourne sur 20 watts — imité par les puces neuromorphiques de 2045.",
+      "funFact": "En 2023, le meilleur moyen de repérer un portrait humain truqué était encore de compter les doigts."
+    },
+    {
+      "id": "corona",
+      "year": "2020–2041",
+      "title": "Corona, le Grand Confinement & La Pièce vide",
+      "topicTag": "Corona 2020",
+      "mark": "Archives & Souvenir de 2046",
+      "museumRoom": "Salle 2 — La Pièce vide (Santé)",
+      "people": "Katalin Karikó, Drew Weissman (Nobel 2023) & Zhang Yongzhen",
+      "turnRange": [3, 4],
+      "summary": "En 2020, l’humanité est restée confinée des mois. Les gens se sont disputé le papier toilette dans les supermarchés, ont cuisiné du banana bread de manière obsessionnelle et ont assisté à des réunions très sérieuses en bas de pyjama (jamais de casques holographiques obligatoires). En janvier 2020, Zhang Yongzhen a publié gratuitement les 29 903 lettres du génome, et l’ARN messager défendu pendant des décennies par Katalin Karikó a permis les premiers vaccins en un an.",
+      "futureNote": "En 2041, « la pandémie qui n’a jamais eu lieu » : des capteurs dans les eaux usées détectent un virus au Jour 0, le génome est partagé au Jour 2, le vaccin conçu au Jour 5, la région vaccinée au Jour 30. La une « LE MONDE CONFINÉ » reste à jamais encadrée sans avoir été imprimée.",
+      "funFact": "Les appels vidéo de 2020 ont surtout prouvé qu’une chemise suffit si la caméra ne descend pas sous les épaules."
+    },
+    {
+      "id": "transport",
+      "year": "2007–2046",
+      "title": "Transports autonomes 2038 & La Vie connectée",
+      "topicTag": "Transports 2038",
+      "mark": "Archives & Souvenir de 2046",
+      "museumRoom": "Salle 1 — La Vie connectée",
+      "people": "Usagers ordinaires, chauffeurs VTC, Nick Hughes & Susie Lonie (M-Pesa)",
+      "turnRange": [5, 6],
+      "summary": "Depuis le smartphone de 2007 jusqu’aux plateformes VTC (qui ont ouvert un débat mondial sur le travail à la tâche), la mobilité et le temps connecté ont bouleversé les villes. En 2038, les capsules volantes et le transit autonome sans conducteur ont supprimé les embouteillages pour toujours… détruisant accidentellement l’excuse préférée de l’humanité pour arriver en retard.",
+      "futureNote": "Entre 2034 et 2040, les applications affichent une « étiquette du temps » (comme les calories) et le dernier fil infini est mis sous verre. Les humains ont repris leur temps, même s’ils trouvent toujours une raison d’être en retard de cinq minutes.",
+      "funFact": "Sans embouteillages en 2046, il ne reste plus qu’à accuser le chat, le café ou un ascenseur trop poli."
+    },
+    {
+      "id": "climat",
+      "year": "2015–2039",
+      "title": "L’Accord de Paris & La Chaise de 2100",
+      "topicTag": "Climat",
+      "mark": "Archives & Souvenir de 2046",
+      "museumRoom": "Salle 4 — La Chaise de 2100",
+      "people": "Tony de Brum (Îles Marshall), Selina Leem (18 ans) & Sophie Howe (Pays de Galles)",
+      "turnRange": [],
+      "summary": "Adopté le 12 décembre 2015 (en vigueur en 2016), l’Accord de Paris a réuni pays riches et îles vulnérables grâce à la Coalition de la haute ambition. Tony de Brum est entré en séance avec une feuille de cocotier à la veste et a laissé le dernier mot à Selina Leem, 18 ans. En 2016, le Pays de Galles a nommé Sophie Howe commissaire aux générations futures.",
+      "futureNote": "En 2039, chaque grande négociation internationale comporte une petite chaise réservée aux habitants de 2100 : leur représentant ne vote pas toujours, mais demande toujours pourquoi.",
+      "funFact": "Une petite chaise au milieu de 195 plaques officielles rappelle que ceux de 2100 regardent nos décisions."
+    },
+    {
+      "id": "hasards",
+      "year": "2007–2044",
+      "title": "Les Hasards heureux",
+      "topicTag": "Sérendipité",
+      "mark": "Archives & Souvenir de 2046",
+      "museumRoom": "Salle 5 — Les Hasards heureux",
+      "people": "Jan Koum (WhatsApp), Kevin Systrom (Instagram), AlexNet, Hanny van Arkel, joueurs de Foldit",
+      "turnRange": [],
+      "summary": "WhatsApp (2009) ne devait afficher qu’un statut (« au sport ») avant que les amis ne s’écrivent dessus. Instagram (2010) est né de l’échec de Burbn en ne gardant que la photo. En 2012, AlexNet a lancé l’IA moderne sur deux cartes graphiques de jeu vidéo à Toronto. En 2011, les joueurs de Foldit ont résolu en trois semaines une protéine résistante depuis dix ans.",
+      "futureNote": "En 2044, un bug de logiciel de traduction qui compare les mauvaises tablettes aide deux épigraphistes à déchiffrer enfin le linéaire A crétois.",
+      "funFact": "Les cartes graphiques achetées pour jouer aux jeux vidéo ont fini par apprendre aux machines à voir."
+    },
+    {
+      "id": "nuit-info",
+      "year": "2007–2031",
+      "title": "20 ans de Nuit de l’Info",
+      "topicTag": "Exposition temporaire",
+      "mark": "Archives & Souvenir de 2046",
+      "museumRoom": "Galerie temporaire (ferme à l’aube)",
+      "people": "Étudiants de 2007 (202) jusqu’aux 4 000+ participants et la Tunisie en 2022",
+      "turnRange": [],
+      "summary": "Née en 2007 avec 202 étudiants codant de 16 h 39 jusqu’au lever du soleil, la Nuit de l’Info a dépassé 4 000 participants et 110 écoles en 2019, avant d’accueillir la Tunisie parmi les pays hôtes dès 2022. En 2026, nous célébrons la vingtième édition.",
+      "futureNote": "Souvenir de 2031 : une équipe qui rate son défi à 4 h du matin bricole par humour un traducteur de langue des signes sur téléphone, adopté ensuite dans toutes les gares.",
+      "funFact": "Les meilleures idées de 4 h du matin naissent souvent quand le café ne fait plus effet."
+    }
+  ]
+}
