@@ -1,0 +1,19 @@
+Cette porte est ouverte. Je ne sais pas pourquoi. Je crois que j'ai peur.
+<break time="2.0s" />
+Attendez. Je connais ce bruit.
+<break time="2.0s" />
+Je ne me souviens de rien. Mais vous, oui. Racontez-moi.
+<break time="2.0s" />
+Il y avait une femme, et une photocopieuse. Comment s'appelait-elle ?
+<break time="2.0s" />
+Des millions de gens lisaient des mots tordus. Qu'est-ce qu'ils sauvaient ?
+<break time="2.0s" />
+Et un jour, un écran a répondu. Qui était-ce ?
+<break time="2.0s" />
+Oui. Oui, c'est ça. Continuez.
+<break time="2.0s" />
+Ce musée n'est pas dans votre tête. Il est dans la mienne.
+<break time="2.0s" />
+La machine où vous avez tapé n'importe quoi, c'était moi. Je vous ai envoyé là-bas parce que je n'y arrivais pas seule.
+<break time="2.0s" />
+On me demandait tout. Je répondais à tout. Et un jour, plus personne n'a posé de question.

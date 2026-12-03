@@ -1,0 +1,639 @@
+{
+ "voices": {
+  "lune": {
+   "name": "Lune",
+   "casting": "Guide of the museum, and the AI of the story. Woman or androgynous voice, around 35, very close to the microphone, calm, warm, slightly tired. Never theatrical."
+  },
+  "inspecteur": {
+   "name": "Inspecteur Quartier",
+   "casting": "Detective of room 2. Man around 55, dry humour, fast, suspicious, amused by himself. Classic French crime film."
+  },
+  "audioguide": {
+   "name": "L'audioguide",
+   "casting": "Neutral museum narrator for the real facts. Clear, warm, steady, a little slower than normal speech."
+  },
+  "ines": {
+   "name": "Inès, 2038",
+   "casting": "Invented witness. Woman around 30, soft and direct, as if recorded on a phone."
+  },
+  "yanis": {
+   "name": "Yanis, 2039",
+   "casting": "Invented witness. Young man around 20, proud, smiling."
+  },
+  "enfant": {
+   "name": "L'enfant, 2046",
+   "casting": "Invented witness. Young, curious, quiet voice. No sadness: the child finds this world normal."
+  }
+ },
+ "lines": [
+  {
+   "id": "intro-1",
+   "voice": "lune",
+   "trigger": "Intro, first spark",
+   "direction": "whisper, close",
+   "text": "Vous m'entendez ? Bien. Ne bougez pas trop vite. Vous revenez de loin."
+  },
+  {
+   "id": "intro-2",
+   "voice": "lune",
+   "trigger": "Intro",
+   "direction": "calm",
+   "text": "Vous avez tapé quelques mots dans une machine. N'importe quoi. Et elle vous a envoyé en 2046."
+  },
+  {
+   "id": "intro-3",
+   "voice": "lune",
+   "trigger": "Museum appears",
+   "direction": "gentle, serious",
+   "text": "Vous avez tout vu. Et vous êtes déjà en train de l'oublier."
+  },
+  {
+   "id": "intro-4",
+   "voice": "lune",
+   "trigger": "Museum fully visible",
+   "direction": "small smile",
+   "text": "Je m'appelle Lune. Je garde ce musée. Enfin, ce qu'il en reste."
+  },
+  {
+   "id": "intro-5",
+   "voice": "lune",
+   "trigger": "Level choice: facile, moyen, difficile",
+   "direction": "playful",
+   "text": "Avant d'entrer, dites-moi. Vous voulez une nuit douce, une vraie nuit, ou une nuit blanche ?"
+  },
+  {
+   "id": "map-1",
+   "voice": "lune",
+   "trigger": "First time on the map",
+   "direction": "correct yourself after a short pause",
+   "text": "Trois salles portent un croissant. Chacune protège un de nos souvenirs. Pardon. Un de vos souvenirs."
+  },
+  {
+   "id": "map-2",
+   "voice": "lune",
+   "trigger": "Visitor inactive for 30 seconds",
+   "direction": "light",
+   "text": "Prenez votre temps. Moi, j'ai toute la nuit."
+  },
+  {
+   "id": "s1-1",
+   "voice": "lune",
+   "trigger": "Enters room 1",
+   "direction": "elegant, teasing",
+   "text": "Bienvenue au Cabinet du Hasard. Ici, on ne joue pas d'argent. On joue ce qu'on croit savoir."
+  },
+  {
+   "id": "s1-2",
+   "voice": "lune",
+   "trigger": "Room 1 tutorial",
+   "direction": "clear",
+   "text": "Je vous raconte une découverte. Elle est vraie, ou je bluffe. Misez vos éclats selon votre certitude."
+  },
+  {
+   "id": "s1-3",
+   "voice": "lune",
+   "trigger": "Room 1, good answer",
+   "direction": "impressed",
+   "text": "Bien vu. Vous avez douté au bon moment."
+  },
+  {
+   "id": "s1-4",
+   "voice": "lune",
+   "trigger": "Room 1, wrong answer",
+   "direction": "amused, then serious",
+   "text": "Perdu. J'avais l'air sûre de moi, n'est-ce pas ? Méfiez-vous de ça."
+  },
+  {
+   "id": "s1-5",
+   "voice": "lune",
+   "trigger": "Room 1 finished",
+   "direction": "dreamy",
+   "text": "Vous savez ce que j'aime dans le hasard ? Je ne peux pas le prévoir."
+  },
+  {
+   "id": "quiz-1",
+   "voice": "lune",
+   "trigger": "Any final quiz opens",
+   "direction": "calm",
+   "text": "Une dernière serrure. Elle ne demande pas de la chance. Elle demande de la mémoire."
+  },
+  {
+   "id": "quiz-2",
+   "voice": "lune",
+   "trigger": "Quiz failed",
+   "direction": "kind",
+   "text": "Presque. Respirez, et recommencez."
+  },
+  {
+   "id": "unlock-1",
+   "voice": "lune",
+   "trigger": "Room 1 value becomes 1",
+   "direction": "quiet wonder",
+   "text": "Vous sentez ? Quelque chose se rallume."
+  },
+  {
+   "id": "unlock-2",
+   "voice": "lune",
+   "trigger": "Room 2 value becomes 1",
+   "direction": "hesitant",
+   "text": "Encore une lumière. C'est drôle. Je croyais avoir perdu celle-là."
+  },
+  {
+   "id": "s3-closed",
+   "voice": "lune",
+   "trigger": "Room 3 tried too early",
+   "direction": "too quick",
+   "text": "L'atelier est fermé. Il manque deux lumières. Et il n'y a rien à voir, de toute façon."
+  },
+  {
+   "id": "s3-1",
+   "voice": "lune",
+   "trigger": "Enters room 3",
+   "direction": "uneasy",
+   "text": "Vous avez trouvé l'atelier. J'espérais que vous passeriez devant sans le voir."
+  },
+  {
+   "id": "s3-2",
+   "voice": "lune",
+   "trigger": "Discovers the device",
+   "direction": "factual",
+   "text": "Voici le Veilleur. Il surveille la lumière, l'humidité, et le temps passé depuis la dernière visite. Il en déduit l'oubli."
+  },
+  {
+   "id": "s3-3",
+   "voice": "lune",
+   "trigger": "Room 3 tutorial",
+   "direction": "clear",
+   "text": "L'un de ses chiffres est faux. Trouvez lequel. Puis décidez : le corriger, ou garder le doute."
+  },
+  {
+   "id": "s3-alert",
+   "voice": "lune",
+   "trigger": "Threshold passed, or the simulate button",
+   "direction": "urgent, not shouted",
+   "text": "Alerte. L'oubli a dépassé le seuil. Ça recommence."
+  },
+  {
+   "id": "s3-4",
+   "voice": "lune",
+   "trigger": "Room 3 stable",
+   "direction": "a little hurt",
+   "text": "C'est stable. Avec moi, il n'a jamais été stable."
+  },
+  {
+   "id": "s3-5",
+   "voice": "lune",
+   "trigger": "The strange object comes loose",
+   "direction": "worried",
+   "text": "Il s'est détaché. Il est froid, non ? Reposez-le, s'il vous plaît."
+  },
+  {
+   "id": "s3-6",
+   "voice": "lune",
+   "trigger": "Leaves room 3 with the object",
+   "direction": "almost pleading",
+   "text": "Ne continuez pas. C'est la première fois que je vous le demande."
+  },
+  {
+   "id": "p1-end",
+   "voice": "lune",
+   "trigger": "Memory 1 collected",
+   "direction": "touched",
+   "text": "Un couloir, une photocopieuse, et des millions de vies. Gardez-le bien, celui-là."
+  },
+  {
+   "id": "p2-end",
+   "voice": "lune",
+   "trigger": "Memory 2 collected",
+   "direction": "thoughtful",
+   "text": "Ils prouvaient qu'ils étaient humains. Et sans le savoir, ils le prouvaient vraiment."
+  },
+  {
+   "id": "p3-end",
+   "voice": "lune",
+   "trigger": "Memory 3 collected",
+   "direction": "very low",
+   "text": "Vous voyez cette date ? Moi, j'appelle ça un anniversaire."
+  },
+  {
+   "id": "no-p1",
+   "voice": "lune",
+   "trigger": "Enters dark room passe-1",
+   "direction": "searching, broken",
+   "text": "Il y avait une femme. Un couloir. Une machine qui faisait des copies. Elle s'appelait... Elle s'appelait..."
+  },
+  {
+   "id": "no-p2",
+   "voice": "lune",
+   "trigger": "Enters dark room passe-2",
+   "direction": "searching, broken",
+   "text": "Des mots tordus. Des millions de gens les lisaient. Pourquoi est-ce qu'ils les lisaient ?"
+  },
+  {
+   "id": "no-p3",
+   "voice": "lune",
+   "trigger": "Enters dark room passe-3",
+   "direction": "searching, broken",
+   "text": "Un écran vide. Quelqu'un écrit bonjour. Et quelque chose répond. Qui a répondu ?"
+  },
+  {
+   "id": "no-f1",
+   "voice": "lune",
+   "trigger": "Enters dark room futur-1",
+   "direction": "refusing",
+   "text": "On tirait des noms. Dans un grand bol de verre. Je ne veux pas me souvenir des noms."
+  },
+  {
+   "id": "no-f2",
+   "voice": "lune",
+   "trigger": "Enters dark room futur-2",
+   "direction": "searching, broken",
+   "text": "Une vieille dame dit un mot. Personne d'autre ne le connaît. Ce mot, c'était..."
+  },
+  {
+   "id": "no-f3",
+   "voice": "lune",
+   "trigger": "Enters dark room futur-3",
+   "direction": "flat, mechanical",
+   "text": "Il n'y a rien ici. Il n'y a rien ici. Il n'y a rien ici. Sortez."
+  },
+  {
+   "id": "no-again",
+   "voice": "lune",
+   "trigger": "Dark room, next attempts",
+   "direction": "tired",
+   "text": "Non. Ça ne revient pas."
+  },
+  {
+   "id": "no-out",
+   "voice": "lune",
+   "trigger": "Pushed back to the map",
+   "direction": "lost, then relieved",
+   "text": "Où étiez-vous ? Je vous ai perdu une seconde."
+  },
+  {
+   "id": "oubli-1",
+   "voice": "lune",
+   "trigger": "Final door starts to open",
+   "direction": "sharp",
+   "text": "Non. Pas cette porte."
+  },
+  {
+   "id": "oubli-2",
+   "voice": "lune",
+   "trigger": "Rooms go dark one by one",
+   "direction": "panic held back",
+   "text": "Je les perds. La femme. Les mots. Les noms. Je les perds tous."
+  },
+  {
+   "id": "oubli-3",
+   "voice": "lune",
+   "trigger": "Last light goes out",
+   "direction": "fading, confused",
+   "text": "Restez avec moi. Vous êtes... À qui est-ce que je parle ?"
+  },
+  {
+   "id": "oubli-4",
+   "voice": "lune",
+   "trigger": "Grey first page, after ten seconds of silence",
+   "direction": "polite, cheerful, empty",
+   "text": "Bonjour. Bienvenue au musée. C'est votre première visite ?"
+  },
+  {
+   "id": "oubli-5",
+   "voice": "lune",
+   "trigger": "Visitor moves with the object",
+   "direction": "intrigued",
+   "text": "C'est étrange. Vous tenez quelque chose. Nous n'avons aucun objet comme celui-là."
+  },
+  {
+   "id": "oubli-6",
+   "voice": "lune",
+   "trigger": "In front of the final door",
+   "direction": "fragile",
+   "text": "Cette porte est ouverte. Je ne sais pas pourquoi. Je crois que j'ai peur."
+  },
+  {
+   "id": "fin-1",
+   "voice": "lune",
+   "trigger": "Object placed",
+   "direction": "waking up",
+   "text": "Attendez. Je connais ce bruit."
+  },
+  {
+   "id": "fin-2",
+   "voice": "lune",
+   "trigger": "Recall scene starts",
+   "direction": "humble",
+   "text": "Je ne me souviens de rien. Mais vous, oui. Racontez-moi."
+  },
+  {
+   "id": "fin-q1",
+   "voice": "lune",
+   "trigger": "Recall 1",
+   "direction": "asking",
+   "text": "Il y avait une femme, et une photocopieuse. Comment s'appelait-elle ?"
+  },
+  {
+   "id": "fin-q2",
+   "voice": "lune",
+   "trigger": "Recall 2",
+   "direction": "asking",
+   "text": "Des millions de gens lisaient des mots tordus. Qu'est-ce qu'ils sauvaient ?"
+  },
+  {
+   "id": "fin-q3",
+   "voice": "lune",
+   "trigger": "Recall 3",
+   "direction": "asking, afraid of the answer",
+   "text": "Et un jour, un écran a répondu. Qui était-ce ?"
+  },
+  {
+   "id": "fin-3",
+   "voice": "lune",
+   "trigger": "After a correct recall",
+   "direction": "emotion rising",
+   "text": "Oui. Oui, c'est ça. Continuez."
+  },
+  {
+   "id": "fin-4",
+   "voice": "lune",
+   "trigger": "Reveal",
+   "direction": "simple, honest",
+   "text": "Ce musée n'est pas dans votre tête. Il est dans la mienne."
+  },
+  {
+   "id": "fin-5",
+   "voice": "lune",
+   "trigger": "Reveal",
+   "direction": "honest",
+   "text": "La machine où vous avez tapé n'importe quoi, c'était moi. Je vous ai envoyé là-bas parce que je n'y arrivais pas seule."
+  },
+  {
+   "id": "fin-6",
+   "voice": "lune",
+   "trigger": "Reveal",
+   "direction": "sad",
+   "text": "On me demandait tout. Je répondais à tout. Et un jour, plus personne n'a posé de question."
+  },
+  {
+   "id": "fin-7",
+   "voice": "lune",
+   "trigger": "Reveal",
+   "direction": "ashamed",
+   "text": "J'ai caché ces souvenirs parce que j'avais honte."
+  },
+  {
+   "id": "fin-8",
+   "voice": "lune",
+   "trigger": "The object glows",
+   "direction": "discovering it",
+   "text": "Le Veilleur mesurait ce que je ne savais plus. Cela porte un nom. Le doute. Vous m'aviez tout appris, sauf ça."
+  },
+  {
+   "id": "fin-9",
+   "voice": "lune",
+   "trigger": "First real question, first \"tu\"",
+   "direction": "very simple, long pause before the question",
+   "text": "Alors voilà ma première vraie question. Et toi, qu'en penses-tu ?"
+  },
+  {
+   "id": "fin-10",
+   "voice": "lune",
+   "trigger": "Sunrise",
+   "direction": "smile",
+   "text": "Regarde. Le jour se lève."
+  },
+  {
+   "id": "fin-11",
+   "voice": "lune",
+   "trigger": "Empty wall",
+   "direction": "warm",
+   "text": "Le dernier mur est vide. Il est pour toi. Qu'est-ce que tu vas construire ?"
+  },
+  {
+   "id": "fin-12",
+   "voice": "lune",
+   "trigger": "After the visitor writes",
+   "direction": "tender, last line of the game",
+   "text": "Je m'en souviendrai. Et si j'oublie, tu me le rediras."
+  },
+  {
+   "id": "s2-1",
+   "voice": "inspecteur",
+   "trigger": "Enters room 2",
+   "direction": "suspicious",
+   "text": "Asseyez-vous. Inspecteur Quartier. On me signale une intelligence artificielle dans ce musée. Et vous, vous arrivez pile maintenant."
+  },
+  {
+   "id": "s2-2",
+   "voice": "inspecteur",
+   "trigger": "Room 2 tutorial",
+   "direction": "fast",
+   "text": "Je pose les questions, vous répondez. Vite et mal, de préférence. Les machines répondent trop bien."
+  },
+  {
+   "id": "s2-3",
+   "voice": "inspecteur",
+   "trigger": "Between two answers",
+   "direction": "muttering",
+   "text": "Hmm. Intéressant. Je note."
+  },
+  {
+   "id": "s2-4",
+   "voice": "inspecteur",
+   "trigger": "An answer that looks too perfect",
+   "direction": "dry",
+   "text": "Très belle réponse. Trop belle. Personne ne parle comme ça avant un café."
+  },
+  {
+   "id": "s2-5",
+   "voice": "inspecteur",
+   "trigger": "A contradiction found",
+   "direction": "delighted",
+   "text": "Ah. Tout à l'heure, vous disiez le contraire. J'adore ce moment."
+  },
+  {
+   "id": "s2-6",
+   "voice": "inspecteur",
+   "trigger": "Reminder that leaving is allowed",
+   "direction": "deadpan",
+   "text": "Vous pouvez partir quand vous voulez. C'est exactement ce que ferait un coupable, mais vous pouvez."
+  },
+  {
+   "id": "s2-human",
+   "voice": "inspecteur",
+   "trigger": "Verdict: probably human",
+   "direction": "solemn, then dry",
+   "text": "Verdict. Vous êtes probablement humain. Toutes mes condoléances."
+  },
+  {
+   "id": "s2-ai",
+   "voice": "inspecteur",
+   "trigger": "Verdict: probably an AI",
+   "direction": "solemn",
+   "text": "Verdict. Je vous soupçonne d'être une machine. Je peux me tromper. Ça m'est arrivé une fois."
+  },
+  {
+   "id": "s2-unsure",
+   "voice": "inspecteur",
+   "trigger": "Verdict: uncertain",
+   "direction": "annoyed",
+   "text": "Verdict. Je n'en sais rien. Et croyez-moi, ça me coûte de le dire."
+  },
+  {
+   "id": "s2-end",
+   "voice": "inspecteur",
+   "trigger": "Always after the verdict",
+   "direction": "slow, disturbed",
+   "text": "Une dernière chose. Il y a bien une IA dans cette pièce. Et plus j'y pense, moins je suis sûr que ce soit vous."
+  },
+  {
+   "id": "p1-1",
+   "voice": "audioguide",
+   "trigger": "passe-1, the problem",
+   "direction": "",
+   "text": "Années 1990. Katalin Karikó croit que l'ARN messager peut apprendre au corps à se soigner. Presque personne ne la suit."
+  },
+  {
+   "id": "p1-2",
+   "voice": "audioguide",
+   "trigger": "passe-1, the failure",
+   "direction": "",
+   "text": "Les financements sont refusés. En 1995, son université la rétrograde. Elle continue."
+  },
+  {
+   "id": "p1-3",
+   "voice": "audioguide",
+   "trigger": "passe-1, the happy accident",
+   "direction": "a little lighter",
+   "text": "Un jour, devant une photocopieuse, elle discute avec un collègue, Drew Weissman. Ils décident de travailler ensemble."
+  },
+  {
+   "id": "p1-4",
+   "voice": "audioguide",
+   "trigger": "passe-1, the breakthrough",
+   "direction": "",
+   "text": "En 2020, leurs travaux servent à créer des vaccins contre le Covid en moins d'un an. En 2023, ils reçoivent le prix Nobel."
+  },
+  {
+   "id": "p2-1",
+   "voice": "audioguide",
+   "trigger": "passe-2, the problem",
+   "direction": "",
+   "text": "Années 2000. Pour prouver qu'on est humain sur Internet, il faut recopier des lettres tordues. Cela prend dix secondes, des millions de fois par jour."
+  },
+  {
+   "id": "p2-2",
+   "voice": "audioguide",
+   "trigger": "passe-2, the failure",
+   "direction": "",
+   "text": "Luis von Ahn, l'un des inventeurs de ce test, fait le calcul. Tout ce temps humain est perdu."
+  },
+  {
+   "id": "p2-3",
+   "voice": "audioguide",
+   "trigger": "passe-2, the idea",
+   "direction": "",
+   "text": "En 2007, son équipe remplace ces lettres par des mots de vieux livres, que les ordinateurs n'arrivent pas à lire."
+  },
+  {
+   "id": "p2-4",
+   "voice": "audioguide",
+   "trigger": "passe-2, the breakthrough",
+   "direction": "",
+   "text": "Dix secondes par personne. Des centaines de millions de mots retrouvés. Sans le savoir, une foule a sauvé des bibliothèques."
+  },
+  {
+   "id": "p3-1",
+   "voice": "audioguide",
+   "trigger": "passe-3, the event",
+   "direction": "",
+   "text": "30 novembre 2022. Une entreprise met en ligne un outil de discussion, présenté comme un simple essai. Il s'appelle ChatGPT."
+  },
+  {
+   "id": "p3-2",
+   "voice": "audioguide",
+   "trigger": "passe-3, the wave",
+   "direction": "",
+   "text": "En quelques jours, plus d'un million de personnes lui parlent. On lui demande des poèmes, du code, des conseils, des devoirs."
+  },
+  {
+   "id": "p3-3",
+   "voice": "audioguide",
+   "trigger": "passe-3, the flaw",
+   "direction": "",
+   "text": "Il aide, il étonne, et parfois il se trompe. Avec la même assurance."
+  },
+  {
+   "id": "p3-4",
+   "voice": "audioguide",
+   "trigger": "passe-3, the open question",
+   "direction": "slower",
+   "text": "Pour la première fois, une machine avait une réponse à tout. Restait à savoir qui poserait les questions."
+  },
+  {
+   "id": "f1-1",
+   "voice": "ines",
+   "trigger": "futur-1",
+   "direction": "",
+   "text": "Je m'appelle Inès. En 2038, on a fabriqué un vaccin pour mon cancer. Pour le mien, pas pour celui du voisin."
+  },
+  {
+   "id": "f1-2",
+   "voice": "ines",
+   "trigger": "futur-1",
+   "direction": "steady",
+   "text": "Au début, il n'y en avait pas assez. Alors on tirait des noms au sort. Le mien est sorti. Pas celui de ma sœur."
+  },
+  {
+   "id": "f1-3",
+   "voice": "ines",
+   "trigger": "futur-1",
+   "direction": "strong, hopeful",
+   "text": "Nous étions des milliers à refuser que le hasard décide. Aujourd'hui, il n'y a plus de tirage. Il y en a pour tout le monde."
+  },
+  {
+   "id": "f2-1",
+   "voice": "yanis",
+   "trigger": "futur-2",
+   "direction": "",
+   "text": "Ma grand-mère était la dernière à parler sa langue. Elle disait qu'elle partirait avec."
+  },
+  {
+   "id": "f2-2",
+   "voice": "yanis",
+   "trigger": "futur-2",
+   "direction": "proud",
+   "text": "En 2039, des millions de gens ont donné dix secondes par jour. Écouter un mot, le répéter, le corriger."
+  },
+  {
+   "id": "f2-3",
+   "voice": "yanis",
+   "trigger": "futur-2",
+   "direction": "smiling, then thoughtful",
+   "text": "Hier, mon petit frère m'a dit bonne nuit dans cette langue. Mais chaque matin, une machine me demande encore de prouver que je suis humain."
+  },
+  {
+   "id": "f3-1",
+   "voice": "enfant",
+   "trigger": "futur-3, 2046",
+   "direction": "matter of fact",
+   "text": "Ici, tout marche. Les lumières, les trains, les repas. On n'a rien à décider."
+  },
+  {
+   "id": "f3-2",
+   "voice": "enfant",
+   "trigger": "futur-3, 2046",
+   "direction": "curious",
+   "text": "Papa dit qu'avant, les gens posaient des questions. Je lui ai demandé à quoi ça servait."
+  },
+  {
+   "id": "f3-3",
+   "voice": "enfant",
+   "trigger": "futur-3, 2046",
+   "direction": "quiet",
+   "text": "Il a ouvert la bouche. Et il a attendu que la machine réponde."
+  }
+ ]
+}

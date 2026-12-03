@@ -1,0 +1,5 @@
+Ici, tout marche. Les lumières, les trains, les repas. On n'a rien à décider.
+<break time="2.0s" />
+Papa dit qu'avant, les gens posaient des questions. Je lui ai demandé à quoi ça servait.
+<break time="2.0s" />
+Il a ouvert la bouche. Et il a attendu que la machine réponde.

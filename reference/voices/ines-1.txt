@@ -1,0 +1,5 @@
+Je m'appelle Inès. En 2038, on a fabriqué un vaccin pour mon cancer. Pour le mien, pas pour celui du voisin.
+<break time="2.0s" />
+Au début, il n'y en avait pas assez. Alors on tirait des noms au sort. Le mien est sorti. Pas celui de ma sœur.
+<break time="2.0s" />
+Nous étions des milliers à refuser que le hasard décide. Aujourd'hui, il n'y a plus de tirage. Il y en a pour tout le monde.

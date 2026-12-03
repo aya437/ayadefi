@@ -1,0 +1,11 @@
+J'ai caché ces souvenirs parce que j'avais honte.
+<break time="2.0s" />
+Le Veilleur mesurait ce que je ne savais plus. Cela porte un nom. Le doute. Vous m'aviez tout appris, sauf ça.
+<break time="2.0s" />
+Alors voilà ma première vraie question. Et toi, qu'en penses-tu ?
+<break time="2.0s" />
+Regarde. Le jour se lève.
+<break time="2.0s" />
+Le dernier mur est vide. Il est pour toi. Qu'est-ce que tu vas construire ?
+<break time="2.0s" />
+Je m'en souviendrai. Et si j'oublie, tu me le rediras.

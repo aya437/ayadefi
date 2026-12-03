@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le musée des souvenirs (maquette)</title>
+<style>
+@font-face{font-family:Readex;src:url(ReadexPro-Variable.ttf);font-weight:160 700}
+:root{--night:#0a1322;--panel:#101d31;--line:#2a3d59;--ice:#eaf1fa;--soft:#a9bbd3;--amber:#ffb95a}
+*{box-sizing:border-box;margin:0}
+body{height:100dvh;overflow:hidden;background:var(--night);color:var(--ice);font:400 15px/1.5 Readex,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+#view{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#view.drag{cursor:grabbing}
+.scene{position:absolute;left:0;top:0;width:1376px;height:768px;transform-origin:0 0;opacity:0;transition:opacity .6s;pointer-events:none}
+.scene.on{opacity:1}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+#forgotten{opacity:0;transition:opacity 1.2s}
+.lost #forgotten{opacity:1}
+.lost #hall{filter:grayscale(.9) brightness(.55)}
+#pins{position:absolute;inset:0;pointer-events:none;transition:opacity .25s}
+.flying #pins{opacity:0}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;min-height:44px;padding:0 4px}
+.pin i{width:18px;height:18px;border-radius:50%;background:var(--amber);border:4px solid var(--night);box-shadow:0 0 0 2px var(--amber);flex:none;transition:transform .2s}
+.pin span{background:var(--panel);border-radius:8px;padding:4px 10px;font-weight:500;font-size:14px}
+.pin:hover i{transform:scale(1.25)}
+.pin.left{flex-direction:row-reverse}
+.pin.walk{flex-direction:column;gap:4px}
+.pin.walk svg{width:64px;height:34px;filter:drop-shadow(0 3px 5px #0009);transition:transform .2s}
+.pin.walk:hover svg{transform:translateY(-6px)}
+.box{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#search{left:20px;top:20px;width:min(380px,calc(100vw - 40px));display:flex;align-items:center;height:52px;padding:0 16px;gap:12px}
+#search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ice);font:inherit}
+#search:focus-within{border-color:var(--amber)}
+#search input::placeholder{color:var(--soft)}
+#results{left:20px;top:78px;width:min(380px,calc(100vw - 40px));padding:6px;display:none;z-index:3}
+#results.on{display:block}
+#results button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:9px}
+#results button:hover{background:#1b2c47}
+#card{left:20px;top:88px;width:min(380px,calc(100vw - 40px));overflow:hidden;visibility:hidden;opacity:0;transform:translateX(-16px);transition:.35s}
+#card.on{visibility:visible;opacity:1;transform:none}
+#shot{height:150px;background-size:1376px 768px}
+#card div.txt{padding:18px 20px 20px}
+#card h1{font-size:24px;line-height:1.2;font-weight:600;text-wrap:balance}
+#card .meta{color:var(--amber);font-size:14px;margin:4px 0 10px}
+#card p{color:#d3deec}
+.acts{display:flex;gap:10px;margin-top:16px}
+.acts button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line)}
+.acts .go{background:var(--amber);color:#1c1204;font-weight:600;border:0}
+#zoom{right:20px;bottom:24px;display:grid;overflow:hidden}
+#zoom button{width:46px;height:46px;font-size:22px}
+#zoom button+button{border-top:1px solid var(--line)}
+#zoom button:hover{background:#1b2c47}
+#mini{right:82px;bottom:24px;width:166px;height:93px;overflow:hidden;background:url(alive.webp) center/cover}
+#mini b{position:absolute;border:2px solid var(--amber);border-radius:4px}
+#layer{right:20px;top:20px;display:flex;padding:4px}
+#layer button{min-height:44px;padding:0 16px;border-radius:10px;color:var(--soft)}
+#layer button[aria-pressed=true]{background:#24385a;color:var(--ice)}
+#back{left:50%;top:20px;transform:translateX(-50%);height:52px;padding:0 20px;display:none}
+.inhall #back{display:block}
+#years{left:20px;bottom:24px;display:flex;padding:4px}
+#years button{min-height:44px;padding:0 14px;border-radius:10px}
+#years button:hover{background:#1b2c47}
+.inhall #years{display:none}
+@media(max-width:760px){#layer{top:auto;bottom:88px;right:auto;left:20px}#mini{display:none}#back{top:84px}#card{top:144px}#shot{height:90px}#years button{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="view" aria-label="Plan du musée. Flèches pour se déplacer, plus et moins pour zoomer." tabindex="0">
+  <div class="scene on" id="outside"><img src="alive.webp" alt="Un musée de verre en forme de neurone" draggable="false"><img id="forgotten" src="forgotten.webp" alt="" draggable="false"></div>
+  <div class="scene" id="hall"><img src="hall.webp" alt="Le grand hall, avec trois portes éclairées et une sphère dorée" draggable="false"></div>
+  <div id="pins"></div>
+</main>
+<div class="box" id="search"><svg width="20" height="20" fill="none" stroke="#a9bbd3" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><input aria-label="Chercher un souvenir" placeholder="Chercher un souvenir" autocomplete="off"></div>
+<div class="box" id="results"></div>
+<section class="box" id="card" aria-live="polite"><div id="shot"></div><div class="txt"><h1></h1><div class="meta"></div><p></p><div class="acts"><button class="go"></button><button class="close">Fermer</button></div></div></section>
+<button class="box" id="back">Sortir du hall</button>
+<div class="box" id="layer" role="group" aria-label="État de la mémoire"><button aria-pressed="true">Mémoire vive</button><button aria-pressed="false">Mémoire oubliée</button></div>
+<nav class="box" id="years" aria-label="Galeries par année"></nav>
+<div class="box" id="mini" aria-hidden="true"><b></b></div>
+<div class="box" id="zoom"><button aria-label="Zoomer">+</button><button aria-label="Dézoomer">−</button></div>
+<script>
+const W = 1376, H = 768, MAX_ZOOM = 5, ENTER_ZOOM = 4.6, FLIGHT_MS = 1100;
+const $ = s => document.querySelector(s);
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PEOPLE = {
+  sante: ['Katalin Karikó', 'Santé, réel, 2020', 'On a rétrogradé cette chercheuse. Elle a continué. Ses travaux ont rendu possibles les vaccins à ARN messager.'],
+  planete: ['Boyan Slat', 'Planète, réel, 2013', 'À 18 ans, il fonde The Ocean Cleanup pour retirer le plastique des océans.'],
+  espace: ['La première image d’un trou noir', 'Espace, réel, 2019', 'Plus de 200 scientifiques relient des télescopes du monde entier pour voir l’invisible.'],
+  societe: ['Arunachalam Muruganantham', 'Société, réel, 2006', 'Son village s’est moqué de lui. Sa machine à bas coût a ouvert l’accès aux protections hygiéniques en Inde.']
+};
+const spot = (id, x, y, label, extra = {}) => ({ id, x, y, label, info: PEOPLE[id], ...extra });
+const PLACES = {
+  outside: [
+    spot('sante', 611, 213, 'Santé', { side: 'left' }), spot('planete', 784, 71, 'Planète', { side: 'left' }),
+    spot('espace', 1301, 106, 'Espace', { side: 'left' }), spot('societe', 1348, 274, 'Société', { side: 'left' }),
+    { id: 'door', x: 956, y: 610, label: 'Entrer dans le hall', walk: true, enter: true }
+  ],
+  hall: [
+    spot('sante', 372, 665, 'Santé', { walk: true, look: [372, 545] }), spot('planete', 687, 665, 'Planète', { walk: true, look: [687, 560] }),
+    spot('espace', 1012, 665, 'Espace', { walk: true, look: [1012, 545] }), spot('societe', 1120, 415, 'Société, à l’étage'),
+    { id: 'heart', x: 687, y: 297, label: 'Le cœur de la mémoire', info: ['Le cœur de la mémoire', 'Grand hall', 'Chaque souvenir sauvé lui rend un peu de lumière. Quand il brille entièrement, la dernière salle s’ouvre.'] }
+  ]
+};
+const YEARS = [['2006', 250, 635], ['2016', 462, 610], ['2026', 645, 590], ['2036', 780, 575]];
+let scene = 'outside', cam = { x: W / 2, y: H / 2, z: 1 }, flight = 0, current = null;
+
+const fit = () => Math.max(innerWidth / W, innerHeight / H);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function bound(c) {
+  const z = clamp(c.z, 1, MAX_ZOOM), s = fit() * z, hw = innerWidth / 2 / s, hh = innerHeight / 2 / s;
+  return { z, x: clamp(c.x, hw, W - hw), y: clamp(c.y, hh, H - hh) };
+}
+function draw() {
+  const s = fit() * cam.z, ox = innerWidth / 2 - cam.x * s, oy = innerHeight / 2 - cam.y * s;
+  $('#' + scene).style.transform = `translate(${ox}px,${oy}px) scale(${s})`;
+  for (const el of $('#pins').children) {
+    const p = PLACES[scene][el.dataset.i];
+    const shift = p.walk ? '-50%,-50%' : p.side === 'left' ? 'calc(-100% + 13px),-50%' : '-13px,-50%';
+    el.style.transform = `translate(${ox + p.x * s}px,${oy + p.y * s}px) translate(${shift})`;
+  }
+  const b = $('#mini b').style, w = innerWidth / s / W, h = innerHeight / s / H;
+  b.width = w * 100 + '%'; b.height = h * 100 + '%'; b.left = (cam.x / W - w / 2) * 100 + '%'; b.top = (cam.y / H - h / 2) * 100 + '%';
+}
+function setCam(c) { cam = bound(c); draw(); }
+function fly(to, ms = FLIGHT_MS) {
+  const id = ++flight, a = cam, b = bound(to), t0 = performance.now();
+  if (still || !ms) { setCam(b); return Promise.resolve(true); }
+  return new Promise(done => requestAnimationFrame(function step(now) {
+    if (id !== flight) return done(false);
+    const t = clamp((now - t0) / ms, 0, 1), e = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+    setCam({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z * (b.z / a.z) ** e });
+    t < 1 ? requestAnimationFrame(step) : done(true);
+  }));
+}
+function buildPins() {
+  $('#pins').replaceChildren(...PLACES[scene].map((p, i) => {
+    const el = document.createElement('button');
+    el.className = 'pin' + (p.walk ? ' walk' : '') + (p.side ? ' ' + p.side : '');
+    el.dataset.i = i;
+    el.innerHTML = (p.walk ? '<svg viewBox="0 0 64 34" aria-hidden="true"><path d="M32 3 61 24 50 31 32 18 14 31 3 24Z" fill="#fff"/></svg>' : '<i></i>') + `<span>${p.label}</span>`;
+    el.onclick = () => p.enter ? enter() : open(p);
+    return el;
+  }));
+}
+function show(name) {
+  $('#' + scene).classList.remove('on');
+  scene = name;
+  $('#' + scene).classList.add('on');
+  document.body.classList.toggle('inhall', name === 'hall');
+  $('#mini').style.backgroundImage = `url(${name === 'hall' ? 'hall' : 'alive'}.webp)`;
+  buildPins();
+}
+async function travel(to, name, from) {
+  close();
+  document.body.classList.add('flying');
+  const arrived = await fly(to);
+  if (arrived) { show(name); setCam(from); await fly({ x: W / 2, y: H / 2, z: 1 }); }
+  document.body.classList.remove('flying');
+}
+const enter = () => travel({ x: 956, y: 545, z: MAX_ZOOM }, 'hall', { x: W / 2, y: 470, z: 1.7 });
+const leave = () => travel({ x: W / 2, y: H / 2, z: 1 }, 'outside', { x: 956, y: 545, z: 3.5 });
+function open(p) {
+  const [x, y] = p.look || [p.x, p.y], [title, meta, text] = p.info, z = p.walk ? 2.6 : 2.2;
+  current = p;
+  $('#card h1').textContent = title; $('#card .meta').textContent = meta; $('#card p').textContent = text;
+  $('#card .go').textContent = scene === 'hall' ? 'Sauver ce souvenir' : 'Y aller';
+  $('#shot').style.backgroundImage = `url(${scene === 'hall' ? 'hall' : 'alive'}.webp)`;
+  $('#shot').style.backgroundPosition = `${clamp(190 - x, 380 - W, 0)}px ${clamp(75 - y, 150 - H, 0)}px`;
+  $('#card').classList.add('on');
+  const offset = innerWidth > 760 ? 190 / (fit() * z) : 0;
+  return fly({ x: x - offset, y, z });
+}
+function close() { $('#card').classList.remove('on'); current = null; }
+function zoomBy(f, px = innerWidth / 2, py = innerHeight / 2) {
+  if (document.body.classList.contains('flying')) return;
+  flight++;
+  if (f < 1 && cam.z <= 1.001 && scene === 'hall') return leave();
+  const s = fit() * cam.z, wx = cam.x + (px - innerWidth / 2) / s, wy = cam.y + (py - innerHeight / 2) / s;
+  const z = clamp(cam.z * f, 1, MAX_ZOOM), n = fit() * z;
+  setCam({ z, x: wx - (px - innerWidth / 2) / n, y: wy - (py - innerHeight / 2) / n });
+  if (scene === 'outside' && z > ENTER_ZOOM && Math.hypot(wx - 956, wy - 545) < 70) enter();
+}
+const view = $('#view'), fingers = new Map();
+view.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * .0015), e.clientX, e.clientY); }, { passive: false });
+view.addEventListener('pointerdown', e => {
+  if (e.target.closest('.pin') || document.body.classList.contains('flying')) return;
+  flight++; fingers.set(e.pointerId, e); view.setPointerCapture(e.pointerId); view.classList.add('drag');
+});
+view.addEventListener('pointermove', e => {
+  const old = fingers.get(e.pointerId);
+  if (!old || document.body.classList.contains('flying')) return;
+  const other = [...fingers.values()].find(f => f.pointerId !== e.pointerId);
+  fingers.set(e.pointerId, e);
+  if (other) {
+    const d = f => Math.hypot(f.clientX - other.clientX, f.clientY - other.clientY);
+    return zoomBy(d(e) / Math.max(1, d(old)), (e.clientX + other.clientX) / 2, (e.clientY + other.clientY) / 2);
+  }
+  const s = fit() * cam.z;
+  setCam({ ...cam, x: cam.x - (e.clientX - old.clientX) / s, y: cam.y - (e.clientY - old.clientY) / s });
+});
+for (const t of ['pointerup', 'pointercancel']) view.addEventListener(t, e => { fingers.delete(e.pointerId); if (!fingers.size) view.classList.remove('drag'); });
+view.addEventListener('keydown', e => {
+  const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (move) { e.preventDefault(); flight++; setCam({ ...cam, x: cam.x + move[0] * 60 / cam.z, y: cam.y + move[1] * 60 / cam.z }); }
+  if (e.key === '+' || e.key === '=') zoomBy(1.3);
+  if (e.key === '-') zoomBy(1 / 1.3);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') { close(); $('#results').classList.remove('on'); } });
+const [zoomIn, zoomOut] = $('#zoom').children;
+zoomIn.onclick = () => zoomBy(1.4);
+zoomOut.onclick = () => zoomBy(1 / 1.4);
+$('#back').onclick = leave;
+$('#card .close').onclick = close;
+$('#card .go').onclick = e => {
+  if (scene === 'hall') { e.target.textContent = 'Souvenir sauvé'; return setMemory(false); }
+  const id = current.id;
+  enter().then(() => { const p = PLACES.hall.find(h => h.id === id); if (scene === 'hall' && p) open(p); });
+};
+const layers = [...$('#layer').children];
+function setMemory(lost) { document.body.classList.toggle('lost', lost); layers.forEach((b, i) => b.setAttribute('aria-pressed', lost === !!i)); }
+layers.forEach((b, i) => b.onclick = () => setMemory(!!i));
+$('#years').append(...YEARS.map(([label, x, y]) => {
+  const b = document.createElement('button');
+  b.textContent = label; b.onclick = () => { close(); fly({ x, y, z: 3.2 }); };
+  return b;
+}));
+const input = $('#search input');
+input.oninput = () => {
+  const plain = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), q = plain(input.value.trim());
+  const hits = q ? PLACES[scene].filter(p => p.info && plain(p.label + p.info.join(' ')).includes(q)) : [];
+  $('#results').replaceChildren(...hits.map(p => {
+    const b = document.createElement('button');
+    b.textContent = p.info[0];
+    b.onclick = () => { $('#results').classList.remove('on'); input.value = ''; open(p); };
+    return b;
+  }));
+  if (q && !hits.length) $('#results').textContent = 'Aucun souvenir trouvé';
+  $('#results').classList.toggle('on', !!q);
+};
+input.onkeydown = e => { if (e.key === 'Enter') $('#results button')?.click(); };
+addEventListener('resize', () => setCam(cam));
+buildPins(); setCam(cam);
+// Direct links: #hall opens the hall, #card opens a memory, #lost shows the forgotten museum.
+if (location.hash === '#hall') { show('hall'); setCam(cam); }
+if (location.hash === '#card') open(PLACES.outside[0]);
+if (location.hash === '#lost') setMemory(true);
+</script>
+</body>
+</html>
