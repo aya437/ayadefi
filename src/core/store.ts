@@ -79,6 +79,17 @@ interface ProgressStore {
   devSetValue(id: TrialId, v: 0 | 1): void
 }
 
+/** The notebook prints the date and hour a room was first remembered: kept as `at:<room>:<iso>` in `heard`. */
+function stamp(p: Progress, id: RoomId): Progress {
+  if (p.heard.some((h) => h.startsWith(`at:${id}:`))) return p
+  return { ...p, heard: [...p.heard, `at:${id}:${new Date().toISOString()}`] }
+}
+
+export function rememberedAt(p: Progress, id: RoomId): Date | null {
+  const h = p.heard.find((x) => x.startsWith(`at:${id}:`))
+  return h ? new Date(h.slice(`at:${id}:`.length)) : null
+}
+
 export const useProgress = create<ProgressStore>((set, get) => {
   const update = (fn: (p: Progress) => Progress) => {
     const next = fn(get().p)
@@ -89,13 +100,13 @@ export const useProgress = create<ProgressStore>((set, get) => {
   return {
     p: load(),
     jury: typeof location !== 'undefined' && new URLSearchParams(location.search).get('jury') === '1',
-    setTrialDone: (id) => update((p) => completeTrial(p, id)),
+    setTrialDone: (id) => update((p) => stamp(completeTrial(p, id), id)),
     setLevel: (level) => update((p) => (p.level === level ? p : { ...p, level })),
     setFading: (fading) => update((p) => (p.fading === fading ? p : { ...p, fading })),
     setLanguage: (language) => update((p) => (p.language === language ? p : { ...p, language })),
     takePass: () => update((p) => (p.pass ? p : { ...p, pass: true })),
     // judges walking with ?jury=1 leave the visitor's progress untouched
-    visit: (id) => (get().jury ? undefined : update((p) => visitRoom(p, id))),
+    visit: (id) => (get().jury ? undefined : update((p) => stamp(visitRoom(p, id), id))),
     hear: (id) => update((p) => (p.heard.includes(id) ? p : { ...p, heard: [...p.heard, id] })),
     markRefused: (id) => update((p) => (p.refused.includes(id) ? p : { ...p, refused: [...p.refused, id] })),
     grandOubli: () => update(startGrandOubli),

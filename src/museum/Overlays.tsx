@@ -10,11 +10,10 @@ import { startHeartbeat, stopAll } from '../core/audio'
 import { expo, rooms } from '../content/rooms'
 import { TICKETS, UI } from '../content/texts'
 import { Anchored, Button, Label, MemoryText, MoonProgress, Panel, Ticket, branchAccent, colors } from '../kit'
-import { DOME, roomPosition } from './layout'
-import { enterRoom } from './navigation'
-import { stateLabel } from './MapScene'
+import { enterRoom, stateLabel } from './navigation'
+import { HALL, beforeDoor } from './spaces/hall'
 import { useMapUi } from './mapUi'
-import { Intro } from './Intro'
+import { Intro, OpeningScreen, allowSound } from './Intro'
 import { useStory } from './story'
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -121,44 +120,24 @@ export function Refus() {
   )
 }
 
-/** Safety warning, then the three tickets on Selma's desk. Replaced by the paper desk in prompt 05. */
+/** Opening screen and prologue (first visit), then the three tickets on Selma's desk once inside. */
 export function Onboarding() {
   const warned = useSettings((s) => s.warned)
   const level = useProgress((s) => s.p.level)
-  const reducedEffects = useSettings((s) => s.reducedEffects)
   const introDone = useProgress((s) => s.p.heard.includes('intro:done'))
+  const entered = useUi((s) => s.entered)
+  const [film, setFilm] = useState(true)
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => ref.current?.querySelector<HTMLElement>('button')?.focus(), [warned, level, introDone])
+  useEffect(() => ref.current?.querySelector<HTMLElement>('button')?.focus(), [warned, level, introDone, entered])
   useEffect(() => {
-    if (warned && introDone && !level) {
-      const t = setTimeout(() => void speak('desk-2'), 2600)
+    if (entered && !level) {
+      const t = setTimeout(() => void speak('desk-2'), 1600)
       return () => clearTimeout(t)
     }
-  }, [warned, introDone, level])
-  if (warned && level) return null
-  if (warned && !introDone) return <Intro onDone={() => undefined} />
-  if (!warned)
-    return (
-      <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="warn-title" ref={ref}>
-        <Panel className="onboard" title={UI.warnTitle} labelledBy="warn-title">
-          <p>{UI.warnText}</p>
-          <label className="switch">
-            <input type="checkbox" checked={reducedEffects} onChange={(e) => useSettings.getState().set({ reducedEffects: e.target.checked, reducedMotion: e.target.checked || useSettings.getState().reducedMotion })} />
-            Réduire les effets
-          </label>
-          <label className="switch">
-            <input type="checkbox" checked={useSettings.getState().sound} onChange={(e) => useSettings.getState().set({ sound: e.target.checked })} />
-            Activer le son (voix, battements, portes)
-          </label>
-          <div className="onboard__actions">
-            <Button variant="primary" onClick={() => { useSettings.getState().set({ warned: true }); if (useSettings.getState().sound) startHeartbeat() }}>
-              {UI.enter}
-            </Button>
-            <Button variant="quiet" onClick={() => navigate('/plan')}>{UI.plain}</Button>
-          </div>
-        </Panel>
-      </div>
-    )
+  }, [entered, level])
+  if (!warned) return <OpeningScreen onStart={(sound, f) => { setFilm(f); allowSound(sound) }} />
+  if (!introDone && !entered) return <Intro film={film} onDone={() => undefined} />
+  if (level || !entered) return null
   const choose = (l: Level) => {
     useProgress.getState().setLevel(l)
     setTimeout(() => void speak('desk-3'), 400)
@@ -289,7 +268,7 @@ export function MapPins() {
   if (selected === 'hall') return null
   return (
     <div className="pins" aria-label="Salles du musée">
-      <Anchored id="pin-hall" position={[0, DOME.height + 1.6, 0]}>
+      <Anchored id="pin-hall" position={[HALL.gallery[0] - 0.6, 3.4, HALL.gallery[2]]}>
         <button type="button" className="map-pin map-pin--hall" onClick={() => useMapUi.getState().select('hall')}>
           <span className="map-pin__dot" style={{ background: colors.amber }} />
           <span className="map-pin__text">Le grand hall</span>
@@ -298,9 +277,10 @@ export function MapPins() {
       {ROOMS.map((id) => {
         const r = rooms[id]
         const s = doorState(p, id, { jury })
-        const [x, , z] = roomPosition(id)
+        // on the wing's door, one under the other: the trial, then the past, then the future
+        const row = id.startsWith('salle') ? 0 : id.startsWith('passe') ? 1 : 2
         return (
-          <Anchored key={id} id={`pin-${id}`} position={[x, 6.2, z]}>
+          <Anchored key={id} id={`pin-${id}`} position={beforeDoor(r.branch, 0.9, 4.4 - row * 0.75)}>
             <button
               type="button"
               className={`map-pin map-pin--${s}${selected === id ? ' is-selected' : ''}`}

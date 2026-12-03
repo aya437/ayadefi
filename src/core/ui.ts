@@ -26,6 +26,8 @@ interface UiStore {
   /** unlock sequence currently playing */
   unlocking: TrialId | null
   lastActivity: number
+  /** the visitor walked through the door of the museum (this visit); '/' then shows the hall */
+  entered: boolean
   /** measured render quality for the 'auto' setting */
   autoQuality: 'low' | 'medium' | 'high'
   set(patch: Partial<Omit<UiStore, 'set'>>): void
@@ -43,6 +45,7 @@ export const useUi = create<UiStore>((set) => ({
   unlocking: null,
   lastActivity: Date.now(),
   autoQuality: 'medium',
+  entered: typeof location !== 'undefined' && new URLSearchParams(location.search).get('entered') === '1',
   set: (patch) => set(patch),
 }))
 

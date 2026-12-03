@@ -152,10 +152,13 @@ export function CameraRig() {
     camera.up.set(Math.sin(roll), Math.cos(roll), 0)
     camera.lookAt(tmpEye.clone().addScaledVector(dir, dist))
 
-    // reframing on portrait phones: keep 70 % of the composed 16:9 width, tilt 3 degrees down
+    // frames are composed at 16:9 and cropped like a video with object-fit: cover (prompt 03):
+    // wider windows keep the composed width, narrower ones keep the composed height. Portrait phones keep
+    // 70 % of the composed width and tilt 3 degrees down (CINEMA A).
     let fov = lensToFov(lens.current)
     const aspect = state.size.width / Math.max(1, state.size.height)
-    if (aspect < 1.2 && isPortrait()) {
+    if (aspect > 16 / 9) fov = (2 * Math.atan((Math.tan((fov * DEG) / 2) * (16 / 9)) / aspect)) / DEG
+    else if (aspect < 1 && isPortrait()) {
       const h = 2 * Math.atan(Math.tan((fov * DEG) / 2) * (16 / 9))
       fov = (2 * Math.atan(Math.tan((h * 0.7) / 2) / aspect)) / DEG
       camera.rotateX(-3 * DEG)

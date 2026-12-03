@@ -7,7 +7,7 @@ import { playCue } from '../../kit/three/light'
 import { surfaceTextures } from '../../kit/three/surface'
 import { poseOf, stationOf, useCamera, isPortrait } from '../camera/store'
 import { axonePath, axonePoint, thread, AXONE } from './axone'
-import { SPACES, type SpaceId } from './index'
+import { SPACES, spaceMemory, type SpaceId } from './index'
 
 declare global {
   interface Window {
@@ -26,6 +26,7 @@ export function SpaceDirector({ id }: { id: SpaceId }) {
   const frames = useRef(-1)
   useLayoutEffect(() => {
     const space = SPACES[id]
+    spaceMemory.previous = previous
     const shots = space.shotlist()
     const cam = useCamera.getState()
     const param = searchParam('station')

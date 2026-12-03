@@ -33,7 +33,8 @@ if (!browser) { stop(); process.exit(1) }
 
 const urlFor = (space, id) => {
   const q = `station=${space}.${id}&jury=1`
-  if (space === 'hall') return `${BASE}/?${q}`
+  if (space === 'hall') return `${BASE}/?${q}&entered=1`
+  if (space === 'exterior') return `${BASE}/?${q}`
   if (space === 'kit') return `${BASE}/dev/kit?${q}`
   if (space === 'atmosphere') return `${BASE}/dev/atmosphere?${q}`
   if (space === 'axone') return `${BASE}/dev/camera/axone?${q}`

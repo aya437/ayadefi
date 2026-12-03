@@ -6,7 +6,7 @@ import { kindOf, type MemoryId, type TrialId } from '../core/progress'
 import { useRoomContext } from '../core/roomContext'
 import { navigate } from '../core/router'
 import { World } from '../museum/Museum'
-import { MapScene } from '../museum/MapScene'
+import { Hall } from '../museum/spaces/hall'
 import { MemoryRoom3D, TrialRoom3D } from '../museum/RoomScene'
 import { spline } from '../museum/camera/spline'
 import { live, useCamera } from '../museum/camera/store'
@@ -15,6 +15,7 @@ import { SPACES, ROOM_CENTER, type SpaceId } from '../museum/spaces'
 import { SpaceDirector } from '../museum/spaces/SpaceDirector'
 import { Axone } from '../museum/spaces/axone'
 import { KitSet } from '../museum/spaces/kit'
+import { Exterior } from '../museum/spaces/exterior'
 import { Atmosphere, study } from '../museum/spaces/atmosphere'
 import type { Vec3 } from '../museum/camera/types'
 
@@ -26,7 +27,8 @@ function TrialShell({ id }: { id: TrialId }) {
 export function SpaceScene({ id }: { id: SpaceId }) {
   if (id === 'kit') return <KitSet />
   if (id === 'atmosphere') return <Atmosphere />
-  if (id === 'hall') return <MapScene />
+  if (id === 'exterior') return <Exterior />
+  if (id === 'hall') return <Hall />
   if (id === 'axone') return <color attach="background" args={['#000000']} />
   return (
     <group position={ROOM_CENTER}>

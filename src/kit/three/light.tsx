@@ -22,8 +22,11 @@ const CUES: Record<string, Cue> = {
   night: { key: 1, keyColor: '#ffb95a', fill: 0.06, fillColor: '#5d7aa6', exposure: 1, fog: '#05080f', fogNear: 6, fogFar: 40 },
   axone: { key: 1, keyColor: '#ffb95a', fill: 0.025, fillColor: '#4a6690', exposure: 1.1, fog: '#020306', fogNear: 2, fogFar: 16 },
   dark: { key: 0.15, keyColor: '#ffb95a', fill: 0.01, fillColor: '#4a6690', exposure: 0.9, fog: '#000000', fogNear: 1, fogFar: 9 },
+  exterior: { key: 1, keyColor: '#ffb95a', fill: 0.05, fillColor: '#4a5a80', exposure: 1.15, fog: '#05070c', fogNear: 40, fogFar: 170 },
   brain: { key: 1, keyColor: '#ffc27a', fill: 0.035, fillColor: '#5a6a90', exposure: 1.1, fog: '#030305', fogNear: 6, fogFar: 26 },
   kit: { key: 1, keyColor: '#ffc27a', fill: 0.05, fillColor: '#6a86b0', exposure: 1.05, fog: '#06090f', fogNear: 8, fogFar: 30 },
+  hall: { key: 1, keyColor: '#ffb95a', fill: 0.08, fillColor: '#4d6290', exposure: 1.1, fog: '#040507', fogNear: 14, fogFar: 62 },
+  'hall-grey': { key: 0.5, keyColor: '#c9c2b8', fill: 0.09, fillColor: '#6a6e78', exposure: 0.95, fog: '#0b0c0e', fogNear: 8, fogFar: 44 },
   dawn: { key: 1.3, keyColor: '#ffd2a0', fill: 0.4, fillColor: '#c9b6d8', exposure: 1.2, fog: '#5a4a5a', fogNear: 20, fogFar: 120 },
 }
 

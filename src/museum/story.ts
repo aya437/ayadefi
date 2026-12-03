@@ -46,7 +46,7 @@ export async function playUnlockOnMap(id: TrialId) {
   useStory.getState().set({ skip: () => (skipped = true) })
   navigate('/')
   await wait(450)
-  useCamera.getState().goTo(`door-passe-${b}`)
+  useCamera.getState().goTo(`w${b}`)
   const t0 = performance.now()
   const dur = useSettings.getState().reducedMotion ? 1500 : 4200
   while (!skipped) {
@@ -75,7 +75,7 @@ export async function playGrandOubli() {
   navigate('/')
   holdGlitch('grand-oubli', 0.25)
   await speak('oubli-1')
-  useCamera.getState().goTo('home')
+  useCamera.getState().goTo('centre')
   useStory.getState().set({ oubli: { from: before, lit, phase: 'losing' } })
   void speak('oubli-2')
   // rooms go out one by one, in reverse order

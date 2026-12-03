@@ -16,7 +16,9 @@
     "check:size": "node scripts/check-size.mjs",
     "check:scope": "node scripts/check-scope.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check:size",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "premiere-image": "node scripts/premiere.mjs",
+    "video": "node scripts/video.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.60.0",

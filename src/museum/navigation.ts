@@ -10,6 +10,10 @@ import { playGlitch } from '../kit/glitch'
 import { sfx } from '../core/audio'
 import { playGrandOubli } from './story'
 
+/** The state of a door, in words. */
+export const stateLabel = (s: string) =>
+  s === 'open' ? 'Ouverte' : s === 'ajar' ? 'Entrouverte, de la lumière passe dessous' : s === 'shell' ? 'Vide' : 'Dans l’oubli'
+
 export function enterRoom(id: RoomId) {
   const { p, jury } = useProgress.getState()
   const state = doorState(p, id, { jury })

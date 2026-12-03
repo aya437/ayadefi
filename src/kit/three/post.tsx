@@ -21,10 +21,11 @@ const GlitchShader = {
     uTime: { value: 0 },
     uForgotten: { value: 0 },
     uDawn: { value: 0 },
+    uGrain: { value: 1 },
   },
   vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: /* glsl */ `
-    uniform sampler2D tDiffuse; uniform float uIntensity; uniform float uScene; uniform float uTime; uniform float uForgotten; uniform float uDawn;
+    uniform sampler2D tDiffuse; uniform float uIntensity; uniform float uScene; uniform float uTime; uniform float uForgotten; uniform float uDawn; uniform float uGrain;
     varying vec2 vUv;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -55,7 +56,7 @@ const GlitchShader = {
       float vig = smoothstep(0.95, 0.25, length((vUv - 0.5) * vec2(1.0, 0.85)));
       c.rgb *= mix(1.0, vig, 0.12 + 0.5 * k);
       // fine film grain, 2 %, stronger in the forgotten museum
-      c.rgb += (hash(vUv * 900.0 + fract(uTime * 7.0)) - 0.5) * (0.02 + 0.03 * (uForgotten + k)) * (0.4 + c.rgb);
+      c.rgb += (hash(vUv * 900.0 + fract(uTime * 7.0)) - 0.5) * (0.02 + 0.03 * (uForgotten + k)) * (0.4 + c.rgb) * uGrain;
       // sunrise: warmth spreads from the bottom
       c.rgb += vec3(1.0, 0.62, 0.35) * uDawn * 0.25 * smoothstep(0.9, 0.0, vUv.y);
       gl_FragColor = c;
@@ -114,6 +115,7 @@ export function Post({ quality, forgotten = 0, dawn = 0, frozen = false }: PostP
     const g = useUi.getState().glitch
     const u = glitch.uniforms
     if (!frozen) u.uTime.value += dt
+    u.uGrain.value = frozen ? 0 : 1
     u.uIntensity.value = g ? g.intensity : 0
     u.uScene.value = g ? SCENES[g.scene] : 0
     u.uForgotten.value += (forgotten - u.uForgotten.value) * Math.min(1, dt * 1.5)

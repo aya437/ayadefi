@@ -9,7 +9,6 @@ import { useProgress, useSettings } from '../core/store'
 import { useUi } from '../core/ui'
 import { Dialogue } from '../kit/Dialogue'
 import { AnchorProjector, CodeEnvironment, MoonIcon, Post } from '../kit'
-import { MapScene } from './MapScene'
 import { Carnet, MapCard, MapPins, Onboarding, Refus, Search, SettingsPanel, TopBar } from './Overlays'
 import { Quiz } from './Quiz'
 import { MemoryRoom3D, TrialRoom3D, useTrialModule } from './RoomScene'
@@ -22,6 +21,8 @@ import { SpaceDirector } from './spaces/SpaceDirector'
 import { ROOM_CENTER, type SpaceId } from './spaces'
 import { Axone } from './spaces/axone'
 import { SPACES } from './spaces'
+import { Exterior } from './spaces/exterior'
+import { Hall } from './spaces/hall'
 import { roomTone } from '../core/audio'
 import { finishTrial } from './unlock'
 import { UI } from '../content/texts'
@@ -73,7 +74,13 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
   useEffect(() => roomTone(sound && !!shown), [sound, shown])
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
   useCameraInput(root, !capture)
-  const spaceId: SpaceId = shown ?? 'hall'
+  const entered = useUi((s) => s.entered)
+  // back from a room, the visitor is inside: '/' is the hall
+  useEffect(() => {
+    if (shown && !useUi.getState().entered) useUi.getState().set({ entered: true })
+  }, [shown])
+  const spaceId: SpaceId = shown ?? (entered ? 'hall' : 'exterior')
+  const quality = useQuality()
 
   const trialId = (shown && kindOf(shown) === 'trial' ? shown : 'salle-1') as TrialId
   const isTrial = !!shown && kindOf(shown) === 'trial'
@@ -84,7 +91,7 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
       <World capture={capture} forgotten={p.finale === 'forgotten' ? 1 : 0} dawn={p.finale === 'restored' ? 1 : 0} onReady={() => setReady(true)}>
         <group key={spaceId}>
           {!shown ? (
-            <MapScene capture={capture} />
+            spaceId === 'exterior' ? <Exterior quality={quality} /> : <Hall />
           ) : (
             <group position={ROOM_CENTER}>
               {isTrial ? <TrialRoom3D id={trialId} mod={mod} ctx={ctx} /> : <MemoryRoom3D id={shown as MemoryId} />}
@@ -104,7 +111,7 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
       )}
       {!capture && (
         <>
-          {!shown && (
+          {!shown && entered && (
             <>
               <MapPins />
               <Search />
@@ -156,7 +163,8 @@ function AutoQuality() {
 }
 
 export function useQuality(): 'low' | 'medium' | 'high' {
-  const q = useSettings((s) => s.quality)
+  const forced = searchParam('quality') as 'low' | 'medium' | 'high' | null
+  const q = useSettings((s) => forced ?? s.quality)
   const auto = useUi((s) => s.autoQuality)
   return q === 'auto' ? auto : q
 }
@@ -164,7 +172,7 @@ export function useQuality(): 'low' | 'medium' | 'high' {
 /** The single canvas. Quality: pixel ratio, bloom and shadows follow the setting. */
 export function World({ children, capture, forgotten, dawn, onReady }: { children: ReactNode; capture: boolean; forgotten: number; dawn: number; onReady: () => void }) {
   const quality = useQuality()
-  const dpr: [number, number] = capture ? [1, 1] : quality === 'low' ? [0.7, 1] : quality === 'high' ? [1, 2] : [1, 1.4]
+  const dpr: [number, number] = capture ? [window.devicePixelRatio, window.devicePixelRatio] : quality === 'low' ? [0.7, 1] : quality === 'high' ? [1, 2] : [1, 1.4]
   return (
     <Canvas
       className="world"
