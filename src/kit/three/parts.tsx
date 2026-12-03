@@ -17,6 +17,8 @@ import { amberMaterial, brassMaterial, darkMaterial, floorMaterial, glassMateria
 import { textTexture } from './textTexture'
 
 type V3 = [number, number, number]
+/** /?capture=first-frame: no movement at all */
+const FROZEN = typeof location !== 'undefined' && location.search.includes('capture=first-frame')
 interface Placed {
   position?: V3
   rotation?: V3
@@ -228,7 +230,7 @@ export function Dust({ count = 400, radius = 8, height = 6, memory = 1, reverse 
     uniforms.uDir.value = reverse ? -1 : 1
   }, [memory, reverse, uniforms])
   useFrame((_, dt) => {
-    uniforms.uTime.value += dt
+    if (!FROZEN) uniforms.uTime.value += dt
   })
   useEffect(() => () => geom.dispose(), [geom])
   return (

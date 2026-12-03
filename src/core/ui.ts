@@ -26,6 +26,8 @@ interface UiStore {
   /** unlock sequence currently playing */
   unlocking: TrialId | null
   lastActivity: number
+  /** measured render quality for the 'auto' setting */
+  autoQuality: 'low' | 'medium' | 'high'
   set(patch: Partial<Omit<UiStore, 'set'>>): void
 }
 
@@ -40,6 +42,7 @@ export const useUi = create<UiStore>((set) => ({
   offlineAI: false,
   unlocking: null,
   lastActivity: Date.now(),
+  autoQuality: 'medium',
   set: (patch) => set(patch),
 }))
 

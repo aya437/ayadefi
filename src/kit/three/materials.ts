@@ -92,10 +92,10 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   float f = pow(1.0 - abs(dot(n, vV)), 2.6);
   float band = 0.5 + 0.5 * sin(vW.y * 3.0 + vW.x * 0.7);
-  vec3 col = mix(uColor * 0.35, uRim, f) + uRim * band * 0.04;
+  vec3 col = mix(uColor * 0.5, uRim, f) + uRim * band * 0.05;
   float grey = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(grey) * 0.7, col, uMemory);
-  gl_FragColor = vec4(col, uOpacity * (0.12 + f * 0.88));
+  gl_FragColor = vec4(col, uOpacity * (0.18 + f * 0.82));
 }`
 
 export function glassMaterial(memory = 1, opacity = 0.55): THREE.ShaderMaterial {

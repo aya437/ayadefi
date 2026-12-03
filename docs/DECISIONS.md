@@ -16,3 +16,7 @@ One line each. Newest at the bottom.
 - Packages: `@fontsource/*` to host Young Serif and Atkinson Hyperlegible locally (no hand-copied font files); `@anthropic-ai/sdk` for the server function. Nothing else beyond the requested stack.
 - Vite 6 (not 7): this machine runs Node 20.17, Vite 7 needs 20.19.
 - Dev environment: the Linux VM on the lead's PC cannot start (virtualisation off in BIOS), so builds run on Windows through `tools/go.bat`.
+- Labels over 3D: one projected DOM layer (`kit/three/anchors.tsx`) instead of drei `<Html>` (one React root per label caused unmount races and costs more).
+- Post-processing with three's own EffectComposer (bloom + one MemoryGlitch shader pass + output), no extra package. IBL from three's RoomEnvironment through PMREM, generated in code.
+- Quality "auto": the frame rate of the first 3 s chooses low / medium / high (pixel ratio, bloom resolution, shadows, antialias).
+- Branches are long glass galleries with pearl rings and small plinths inside (reference `alive.webp`); rooms are domed pods on them, doors facing the hall.

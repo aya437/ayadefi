@@ -1,6 +1,6 @@
 // The museum: one 3D canvas for the whole site, and the interface on top.
-import { Canvas } from '@react-three/fiber'
-import { Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { canEnter, kindOf, type MemoryId, type RoomId, type TrialId } from '../core/progress'
 import { useRoomContext } from '../core/roomContext'
@@ -8,8 +8,9 @@ import { searchParam } from '../core/router'
 import { useProgress, useSettings } from '../core/store'
 import { useUi } from '../core/ui'
 import { Dialogue } from '../kit/Dialogue'
+import { AnchorProjector, CodeEnvironment, Post } from '../kit'
 import { MapScene } from './MapScene'
-import { Carnet, MapCard, MapControls, MiniMap, Onboarding, Refus, Search, SettingsPanel, TopBar } from './Overlays'
+import { Carnet, MapCard, MapControls, MapPins, MiniMap, Onboarding, Refus, Search, SettingsPanel, TopBar } from './Overlays'
 import { Quiz } from './Quiz'
 import { MemoryRoom3D, TrialRoom3D, useTrialModule } from './RoomScene'
 import { MemoryOverlay, TrialOverlay } from './RoomOverlay'
@@ -53,8 +54,8 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
   const { mod, error } = useTrialModule(isTrial ? trialId : null)
   return (
     <div className={`museum${p.finale === 'forgotten' ? ' is-forgotten' : ''}${shown ? ' has-room' : ''}`}>
-      <World capture={capture}>
-        {!shown ? <MapScene /> : isTrial ? <TrialRoom3D key={shown} id={trialId} mod={mod} ctx={ctx} /> : <MemoryRoom3D key={shown} id={shown as MemoryId} />}
+      <World capture={capture} forgotten={p.finale === 'forgotten' ? 1 : 0} dawn={p.finale === 'restored' ? 1 : 0}>
+        {!shown ? <MapScene capture={capture} /> : isTrial ? <TrialRoom3D key={shown} id={trialId} mod={mod} ctx={ctx} /> : <MemoryRoom3D key={shown} id={shown as MemoryId} />}
       </World>
       {shown && !capture && (isTrial ? <TrialOverlay key={shown} id={trialId} mod={mod} error={error} ctx={ctx} dev={dev} /> : <MemoryOverlay key={shown} id={shown as MemoryId} />)}
       <div className={`fade${fade ? ' is-on' : ''}`} aria-hidden="true" />
@@ -62,6 +63,7 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
         <>
           {!shown && (
             <>
+              <MapPins />
               <Search />
               <MapControls />
               <MiniMap />
@@ -82,10 +84,33 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
   )
 }
 
-/** The single canvas. Quality: pixel ratio and shadows follow the setting. */
-function World({ children, capture }: { children: ReactNode; capture: boolean }) {
-  const quality = useSettings((s) => s.quality)
-  const dpr: [number, number] = quality === 'low' ? [0.75, 1] : quality === 'high' ? [1, 2] : [1, 1.5]
+/** Picks a render quality from the measured frame rate (setting "Automatique"). */
+function AutoQuality() {
+  const acc = useRef({ t: 0, n: 0, done: false })
+  useFrame((_, dt) => {
+    const a = acc.current
+    if (a.done || useSettings.getState().quality !== 'auto') return
+    a.t += dt
+    a.n++
+    if (a.t > 3) {
+      const fps = a.n / a.t
+      a.done = true
+      useUi.getState().set({ autoQuality: fps < 38 ? 'low' : fps < 55 ? 'medium' : 'high' })
+    }
+  })
+  return null
+}
+
+export function useQuality(): 'low' | 'medium' | 'high' {
+  const q = useSettings((s) => s.quality)
+  const auto = useUi((s) => s.autoQuality)
+  return q === 'auto' ? auto : q
+}
+
+/** The single canvas. Quality: pixel ratio, bloom and shadows follow the setting. */
+function World({ children, capture, forgotten, dawn }: { children: ReactNode; capture: boolean; forgotten: number; dawn: number }) {
+  const quality = useQuality()
+  const dpr: [number, number] = capture ? [1, 1] : quality === 'low' ? [0.7, 1] : quality === 'high' ? [1, 2] : [1, 1.4]
   return (
     <Canvas
       className="world"
@@ -99,7 +124,13 @@ function World({ children, capture }: { children: ReactNode; capture: boolean })
       }}
       aria-hidden="true"
     >
-      <Suspense fallback={null}>{children}</Suspense>
+      <Suspense fallback={null}>
+        {children}
+        <CodeEnvironment intensity={0.16} />
+        <AnchorProjector />
+        <AutoQuality />
+        <Post quality={quality} forgotten={forgotten} dawn={dawn} frozen={capture} />
+      </Suspense>
     </Canvas>
   )
 }

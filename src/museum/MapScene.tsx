@@ -1,37 +1,51 @@
 // The map of the mind: a glass dome (the grand hall) and three long neural branches with their rooms.
-import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { doorState, moonPhase, ROOMS, type Branch, type RoomId } from '../core/progress'
 import { useProgress } from '../core/store'
 import { rooms } from '../content/rooms'
-import { Crescent, Door, NeuronVault, amberMaterial, branchAccent, pearlMaterial, taperedTubeGeometry, tubeGeometry, colors, glassMaterial } from '../kit'
+import { Crescent, Door, Instanced, NeuronVault, amberMaterial, branchAccent, colors, glassMaterial, latheGeometry, pearlMaterial, taperedTubeGeometry, tubeGeometry } from '../kit'
 import { useMemoryLevel } from '../kit/hooks'
 import { CameraRig, setView, useCam } from './CameraRig'
 import { DOME, MAP_HOME, POD_RADIUS, branchPath, roomFacing, roomPosition } from './layout'
 import { enterRoom } from './navigation'
 import { useMapUi } from './mapUi'
+import { HallInterior } from './HallInterior'
 
+const AXON_R = 1.25
+
+/** A branch is a long glass gallery with pearl rib rings and small exhibits inside, like the reference. */
 function Axon({ b }: { b: Branch }) {
   const pts = useMemo(() => branchPath(b), [b])
-  const tube = tubeGeometry(`axon:${b}`, pts, 0.9, 120, 16)
-  const rings = useMemo(() => {
+  const tube = tubeGeometry(`axon:${b}`, pts, AXON_R, 160, 20)
+  const memory = useMemoryLevel(`salle-${b}` as RoomId)
+  const { rings, floor, plinths } = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)))
-    return Array.from({ length: 16 }, (_, i) => {
-      const t = (i + 0.5) / 16
+    const rings = Array.from({ length: 11 }, (_, i) => {
+      const t = (i + 0.5) / 11
       const p = curve.getPointAt(t)
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), curve.getTangentAt(t))
       return { p, q }
     })
-  }, [pts])
-  const memory = useMemoryLevel(`salle-${b}` as RoomId)
+    const floorPts = pts.map(([x, y, z]) => [x, y - AXON_R * 0.72, z] as [number, number, number])
+    const plinths = Array.from({ length: 30 }, (_, i) => {
+      const t = (i + 0.3) / 30
+      const p = curve.getPointAt(t)
+      const side = i % 2 ? 0.55 : -0.55
+      const n = new THREE.Vector3().crossVectors(curve.getTangentAt(t), new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(side)
+      return [p.x + n.x, p.y - AXON_R * 0.72, p.z + n.z] as [number, number, number]
+    })
+    return { rings, floor: tubeGeometry(`axon-floor:${b}`, floorPts, 0.06, 120, 4), plinths }
+  }, [pts, b])
   return (
     <group>
-      <mesh geometry={tube} material={glassMaterial(memory, 0.6)} renderOrder={2} />
+      <mesh geometry={tube} material={glassMaterial(memory, 0.55)} renderOrder={2} />
+      <mesh geometry={floor} material={memory > 0.5 ? amberMaterial(0.5) : pearlMaterial(memory)} />
+      <Instanced geometry={latheGeometry('mini-plinth', [[0, 0], [0.12, 0], [0.1, 0.3], [0.13, 0.33], [0, 0.33]], 10)} material={pearlMaterial(memory)} positions={plinths} />
       {rings.map(({ p, q }, i) => (
-        <mesh key={i} position={p} quaternion={q} material={pearlMaterial(memory)}>
-          <torusGeometry args={[0.95, 0.13, 10, 28]} />
+        <mesh key={i} position={p} quaternion={q} scale={[1, 1, 2.6]} material={pearlMaterial(memory)}>
+          <torusGeometry args={[AXON_R + 0.08, 0.2, 14, 40]} />
         </mesh>
       ))}
     </group>
@@ -45,12 +59,14 @@ function Dendrites({ memory }: { memory: number }) {
       Array.from({ length: 7 }, (_, i) => {
         const a = (i / 7) * Math.PI * 2 + 0.3
         const r = DOME.radius * 0.7
+        const lift = (i % 3) * 1.2
         const pts: [number, number, number][] = [
-          [Math.cos(a) * r * 0.6, DOME.height * 0.75, Math.sin(a) * r * 0.6],
-          [Math.cos(a) * r * 1.1, DOME.height * 1.05, Math.sin(a) * r * 1.1],
-          [Math.cos(a + 0.2) * r * 1.6, DOME.height * 1.35 + (i % 3), Math.sin(a + 0.2) * r * 1.6],
+          [Math.cos(a) * r * 0.55, DOME.height * 0.72, Math.sin(a) * r * 0.55],
+          [Math.cos(a) * r * 1.05, DOME.height * 0.98 + lift * 0.3, Math.sin(a) * r * 1.05],
+          [Math.cos(a + 0.15) * r * 1.5, DOME.height * 1.25 + lift, Math.sin(a + 0.15) * r * 1.5],
+          [Math.cos(a + 0.25) * r * 1.75, DOME.height * 1.5 + lift, Math.sin(a + 0.25) * r * 1.75],
         ]
-        return { key: i, geo: taperedTubeGeometry(`dendrite:${i}`, pts, 0.35, 0.05, 30), tip: pts[2] }
+        return { key: i, geo: taperedTubeGeometry(`dendrite:${i}`, pts, 0.42, 0.04, 36), tip: pts[3] }
       }),
     [],
   )
@@ -58,14 +74,14 @@ function Dendrites({ memory }: { memory: number }) {
     <group>
       {list.map((d) => (
         <group key={d.key}>
-          <mesh geometry={d.geo} material={pearlMaterial(memory)} />
-          <mesh position={d.tip} material={amberMaterial(memory)} scale={0.28}>
-            <sphereGeometry args={[1, 16, 16]} />
+          <mesh geometry={d.geo} material={glassMaterial(memory, 0.9)} />
+          <mesh position={d.tip} material={memory > 0.3 ? amberMaterial(1.2) : pearlMaterial(memory)} scale={0.3}>
+            <sphereGeometry args={[1, 20, 20]} />
           </mesh>
         </group>
       ))}
       {/* the spire */}
-      <mesh geometry={taperedTubeGeometry('spire', [[0, DOME.height - 0.3, 0], [0, DOME.height + 2, 0], [0, DOME.height + 4.5, 0]], 0.6, 0.04, 20)} material={glassMaterial(memory, 0.8)} />
+      <mesh geometry={taperedTubeGeometry('spire', [[0, DOME.height - 0.4, 0], [0, DOME.height + 2.5, 0], [0.1, DOME.height + 5.5, 0]], 0.9, 0.03, 24)} material={glassMaterial(memory, 1)} />
     </group>
   )
 }
@@ -77,62 +93,86 @@ function Pod({ id }: { id: RoomId }) {
   const pos = roomPosition(id)
   const facing = roomFacing(id)
   const room = rooms[id]
-  const selected = useMapUi((s) => s.selected === id)
   const accent = branchAccent[room.branch]
   const isTrial = room.kind === 'trial'
+  const lit = state === 'open'
   return (
     <group position={pos} rotation={[0, facing, 0]}>
-      <NeuronVault radius={POD_RADIUS} height={3.6} ribs={8} memory={memory} accent={accent} dust={false} />
+      <NeuronVault radius={POD_RADIUS} height={3.8} ribs={8} memory={memory} accent={accent} dust={false} />
       <Door position={[0, 0, -POD_RADIUS - 0.1]} rotation={[0, Math.PI, 0]} width={1.1} height={2} look={state} memory={memory} />
-      {isTrial && <Crescent position={[0, 4.6, -POD_RADIUS + 0.4]} size={0.7} phase={0.18} glow={state === 'open' ? 1 : 0.15} />}
-      {state === 'open' && <pointLight position={[0, 1.5, 0]} color={colors.amber} intensity={isTrial ? 8 : 5} distance={7} />}
-      <Html position={[0, 5.4, 0]} center zIndexRange={[20, 10]} className="map-pin-wrap">
-        <button
-          type="button"
-          className={`map-pin map-pin--${state}${selected ? ' is-selected' : ''}`}
-          onClick={() => useMapUi.getState().select(id)}
-          aria-label={`${room.title}${room.year ? `, ${room.year}` : ''}. ${stateLabel(state)}`}
-        >
-          <span className="map-pin__dot" style={{ background: state === 'open' ? colors.amber : accent }} />
-          <span className="map-pin__text">{room.title}</span>
-        </button>
-      </Html>
+      {isTrial && <Crescent position={[0, 5, -POD_RADIUS + 0.6]} size={0.75} phase={0.18} glow={lit ? 1.2 : 0.12} />}
+      {lit && <pointLight position={[0, 1.6, 0]} color={colors.amber} intensity={isTrial ? 10 : 6} distance={8} />}
+      {state === 'ajar' && <pointLight position={[0, 0.2, -POD_RADIUS - 0.4]} color={colors.amber} intensity={2} distance={3} />}
     </group>
   )
 }
 
-export const stateLabel = (s: string) =>
-  s === 'open' ? 'Ouverte' : s === 'ajar' ? 'Entrouverte, de la lumière passe dessous' : s === 'shell' ? 'Vide' : 'Dans l’oubli'
-
+/** The grand hall seen from outside: dome, spire, dendrites, the great door, the heart of memory inside. */
 function Hall() {
   const finale = useProgress((s) => s.p.finale)
-  const phase = useProgress((s) => moonPhase(s.p))
-  const memory = finale === 'forgotten' ? 0.1 : 1
+  const memory = finale === 'forgotten' ? 0.08 : 1
+  const doorA = MAP_HOME.azimuth
   return (
     <group>
-      <NeuronVault radius={DOME.radius} height={DOME.height} ribs={12} memory={memory} />
+      <NeuronVault radius={DOME.radius} height={DOME.height} ribs={14} memory={memory} door={false} ribRadius={0.55}>
+        <HallInterior memory={memory} />
+      </NeuronVault>
       <Dendrites memory={memory} />
-      <mesh position={[0, DOME.height * 0.55, 0]} material={amberMaterial(finale === 'forgotten' ? 0.1 : 0.4 + phase)} scale={1.1}>
-        <icosahedronGeometry args={[1, 4]} />
-      </mesh>
-      <pointLight position={[0, DOME.height * 0.55, 0]} color={colors.amber} intensity={finale === 'forgotten' ? 2 : 25} distance={18} />
-      <Html position={[0, DOME.height + 1.2, 0]} center zIndexRange={[20, 10]}>
-        <button type="button" className="map-pin map-pin--hall" onClick={() => useMapUi.getState().select('hall')}>
-          <span className="map-pin__dot" style={{ background: colors.amber }} />
-          <span className="map-pin__text">Le grand hall</span>
-        </button>
-      </Html>
+      <group position={[Math.sin(doorA) * (DOME.radius + 0.1), 0, Math.cos(doorA) * (DOME.radius + 0.1)]} rotation={[0, doorA, 0]}>
+        <Door width={2} height={3.6} look={finale === 'forgotten' ? 'locked' : 'open'} memory={memory} />
+      </group>
     </group>
   )
 }
 
-/** The moon: the only light at the start, the progress bar of the whole game. */
+/** The moon: the only light at the start, and the progress bar of the whole game. */
 function Moon() {
   const phase = useProgress((s) => moonPhase(s.p))
   return (
-    <group position={[-30, 34, -60]}>
-      <Crescent size={6} phase={phase} glow={0} color="#f3ead8" />
-      <directionalLight position={[0, 0, 0]} intensity={0.5 + phase * 1.2} color="#cfdcf0" />
+    <group position={[60, 34, -38]}>
+      <Crescent size={7} phase={phase} glow={0} color="#f3ead8" />
+      <directionalLight intensity={0.4 + phase * 1.1} color="#cfdcf0" position={[0, 0, 0]} />
+    </group>
+  )
+}
+
+function Stars({ frozen }: { frozen?: boolean }) {
+  const ref = useRef<THREE.Points>(null)
+  const geom = useMemo(() => {
+    const n = 900
+    const pos = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      const u = Math.random() * 2 - 1
+      const a = Math.random() * Math.PI * 2
+      const r = 170
+      const s = Math.sqrt(1 - u * u)
+      pos.set([Math.cos(a) * s * r, Math.abs(u) * r * 0.8 - 20, Math.sin(a) * s * r], i * 3)
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+    return g
+  }, [])
+  useFrame((_, dt) => {
+    if (ref.current && !frozen) ref.current.rotation.y += dt * 0.003
+  })
+  return (
+    <points ref={ref} geometry={geom}>
+      <pointsMaterial size={0.55} color="#9fb6d6" transparent opacity={0.55} sizeAttenuation fog={false} />
+    </points>
+  )
+}
+
+/** Other minds, far and blurred in the fog. */
+function GhostNeurons() {
+  const shell = latheGeometry('ghost', [[0.01, 7], [2, 6.4], [3.6, 4.6], [4.4, 2], [4.6, 0], [0.01, 0]], 24)
+  return (
+    <group>
+      {[[-70, -6, -60, 1.3], [55, -10, -85, 0.9], [-20, -14, -110, 0.8]].map(([x, y, z, s], i) => (
+        <group key={i} position={[x, y, z]} scale={s}>
+          <mesh geometry={shell} material={glassMaterial(0.3, 0.35)} />
+          <mesh geometry={tubeGeometry(`ghost-axon:${i}`, [[0, 1, 0], [9, 0, 3], [20, -2, 2], [32, 1, 6]], 0.9, 40, 10)} material={glassMaterial(0.3, 0.3)} />
+        </group>
+      ))}
     </group>
   )
 }
@@ -152,17 +192,25 @@ function ZoomIntoDoor() {
   return null
 }
 
-export function MapScene() {
+export const stateLabel = (s: string) =>
+  s === 'open' ? 'Ouverte' : s === 'ajar' ? 'Entrouverte, de la lumière passe dessous' : s === 'shell' ? 'Vide' : 'Dans l’oubli'
+
+export const MAP_LIMITS = { minDistance: 6.5, maxDistance: 95, minPolar: 0.3, maxPolar: 1.38, panRadius: 42, center: [0, 0, 0] as [number, number, number], drag: 'pan' as const }
+
+export function MapScene({ capture = false }: { capture?: boolean }) {
   useEffect(() => {
-    setView(MAP_HOME, { minDistance: 6.5, maxDistance: 95, minPolar: 0.3, maxPolar: 1.38, panRadius: 42, center: [0, 0, 0], drag: 'pan' })
+    setView(MAP_HOME, MAP_LIMITS)
   }, [])
   return (
     <group>
       <color attach="background" args={[colors.night]} />
-      <fog attach="fog" args={[colors.night, 45, 140]} />
-      <ambientLight intensity={0.18} />
-      <CameraRig />
+      <fog attach="fog" args={[colors.night, 55, 160]} />
+      <ambientLight intensity={0.15} />
+      <hemisphereLight args={['#33507a', colors.night, 0.35]} />
+      <CameraRig frozen={capture} />
       <Moon />
+      <Stars frozen={capture} />
+      <GhostNeurons />
       <Hall />
       {([1, 2, 3] as Branch[]).map((b) => (
         <Axon key={b} b={b} />
@@ -170,7 +218,7 @@ export function MapScene() {
       {ROOMS.map((id) => (
         <Pod key={id} id={id} />
       ))}
-      <ZoomIntoDoor />
+      {!capture && <ZoomIntoDoor />}
     </group>
   )
 }

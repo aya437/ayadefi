@@ -109,10 +109,11 @@ export function nudge(d: Partial<{ pan: [number, number]; zoom: number; azimuth:
 let snapNext = false
 
 /** Mount once inside the Canvas. Reads input from the canvas element. */
-export function CameraRig() {
+export function CameraRig({ frozen = false }: { frozen?: boolean }) {
   const { camera, gl } = useThree()
   const cur = useRef<CamGoal>({ ...useCam.getState().goal })
   useEffect(() => {
+    if (frozen) return
     const el = gl.domElement
     const pointers = new Map<number, { x: number; y: number }>()
     let pinch = 0
@@ -165,7 +166,7 @@ export function CameraRig() {
       el.removeEventListener('pointercancel', up)
       el.removeEventListener('wheel', wheel)
     }
-  }, [gl])
+  }, [gl, frozen])
 
   useFrame((_, dt) => {
     const s = useCam.getState()
@@ -181,6 +182,11 @@ export function CameraRig() {
     da = Math.atan2(Math.sin(da), Math.cos(da))
     c.azimuth += da * k
     c.polar += (g.polar - c.polar) * k
+    // during a long flight, rise above the architecture instead of crossing it
+    if (s.flying) {
+      const travel = Math.hypot(c.target[0] - g.target[0], c.target[2] - g.target[2])
+      if (travel > 4 && c.polar > 0.85) c.polar += (0.85 - c.polar) * k
+    }
     const sinP = Math.sin(c.polar)
     camera.position.set(
       c.target[0] + c.distance * sinP * Math.sin(c.azimuth),

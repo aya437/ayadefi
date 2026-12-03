@@ -118,27 +118,49 @@ export function tubeGeometry(key: string, points: [number, number, number][], ra
   )
 }
 
-/** Tapered tube: a rib that flows from thick to thin (bone-like). */
-export function taperedTubeGeometry(key: string, points: [number, number, number][], r0: number, r1: number, segments = 48) {
-  return geo(`taper:${key}`, () => {
+/** Tube whose radius follows a profile along the curve (t from 0 to 1). */
+export function profiledTubeGeometry(key: string, points: [number, number, number][], radiusAt: (t: number) => number, segments = 48, radial = 12) {
+  return geo(`ptube:${key}`, () => {
     const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)))
-    const g = new THREE.TubeGeometry(curve, segments, 1, 12, false)
+    const g = new THREE.TubeGeometry(curve, segments, 1, radial, false)
     const pos = g.attributes.position
-    const radial = 13
+    const v = new THREE.Vector3()
     for (let i = 0; i <= segments; i++) {
       const t = i / segments
-      const r = r0 + (r1 - r0) * t
+      const r = radiusAt(t)
       const c = curve.getPointAt(t)
-      for (let j = 0; j < radial; j++) {
-        const k = i * radial + j
-        const v = new THREE.Vector3().fromBufferAttribute(pos, k).sub(c).multiplyScalar(r).add(c)
-        // the base tube has radius 1 around the curve, scale towards the curve
+      for (let j = 0; j <= radial; j++) {
+        const k = i * (radial + 1) + j
+        v.fromBufferAttribute(pos, k).sub(c).multiplyScalar(r).add(c)
         pos.setXYZ(k, v.x, v.y, v.z)
       }
     }
     pos.needsUpdate = true
     g.computeVertexNormals()
     return g
+  })
+}
+
+/** Tapered tube: a rib that flows from thick to thin (bone-like). */
+export function taperedTubeGeometry(key: string, points: [number, number, number][], r0: number, r1: number, segments = 48) {
+  return profiledTubeGeometry(`taper:${key}`, points, (t) => r0 + (r1 - r0) * t, segments, 12)
+}
+
+/** The pastry croissant of the museum. Each bite shortens it a little (a clue). */
+export function croissantGeometry(bites = 0) {
+  const eaten = Math.min(6, bites)
+  return geo(`croissant:${eaten}`, () => {
+    const pts: [number, number, number][] = []
+    const span = Math.PI * 1.25 * (1 - eaten * 0.07)
+    for (let i = 0; i <= 16; i++) {
+      const a = -Math.PI * 0.625 + (span * i) / 16
+      pts.push([Math.sin(a) * 0.2, 0, Math.cos(a) * 0.2])
+    }
+    const full = 1 - eaten * 0.07
+    return profiledTubeGeometry(`croissant-body:${eaten}`, pts, (t) => {
+      const u = t * full
+      return 0.025 + 0.085 * Math.pow(Math.sin(Math.PI * u), 0.8) * (1 + 0.12 * Math.sin(u * 40))
+    }, 64, 14)
   })
 }
 

@@ -8,9 +8,9 @@ import { useUi } from '../core/ui'
 import { lines } from '../core/voices'
 import { startHeartbeat, stopAll } from '../core/audio'
 import { hallCases, rooms } from '../content/rooms'
-import { Button, Label, MemoryText, MoonProgress, Panel, Ticket, branchAccent } from '../kit'
+import { Anchored, Button, Label, MemoryText, MoonProgress, Panel, Ticket, branchAccent, colors } from '../kit'
 import { flyTo, nudge, useCam } from './CameraRig'
-import { MAP_HOME, roomPosition } from './layout'
+import { DOME, MAP_HOME, roomPosition } from './layout'
 import { enterRoom } from './navigation'
 import { stateLabel } from './MapScene'
 import { useMapUi } from './mapUi'
@@ -292,3 +292,39 @@ export function TopBar() {
   )
 }
 
+
+/** Real buttons pinned over the 3D map. */
+export function MapPins() {
+  const jury = useProgress((s) => s.jury)
+  const p = useProgress((s) => s.p)
+  const selected = useMapUi((s) => s.selected)
+  if (selected === 'hall') return null
+  return (
+    <div className="pins" aria-label="Salles du musée">
+      <Anchored id="pin-hall" position={[0, DOME.height + 1.6, 0]}>
+        <button type="button" className="map-pin map-pin--hall" onClick={() => useMapUi.getState().select('hall')}>
+          <span className="map-pin__dot" style={{ background: colors.amber }} />
+          <span className="map-pin__text">Le grand hall</span>
+        </button>
+      </Anchored>
+      {ROOMS.map((id) => {
+        const r = rooms[id]
+        const s = doorState(p, id, { jury })
+        const [x, , z] = roomPosition(id)
+        return (
+          <Anchored key={id} id={`pin-${id}`} position={[x, 6.2, z]}>
+            <button
+              type="button"
+              className={`map-pin map-pin--${s}${selected === id ? ' is-selected' : ''}`}
+              onClick={() => useMapUi.getState().select(id)}
+              aria-label={`${r.title}${r.year ? `, ${r.year}` : ''}. ${stateLabel(s)}`}
+            >
+              <span className="map-pin__dot" style={{ background: s === 'open' ? colors.amber : branchAccent[r.branch] }} />
+              <span className="map-pin__text">{r.title}</span>
+            </button>
+          </Anchored>
+        )
+      })}
+    </div>
+  )
+}

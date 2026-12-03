@@ -1,11 +1,11 @@
 // Inside a room. TrialRoom and MemoryRoom are the only two room components; rooms are data.
-import { Html } from '@react-three/drei'
 import { Component, useEffect, useState, type ReactNode } from 'react'
 import { kindOf, type MemoryId, type RoomId, type TrialId } from '../core/progress'
 import type { RoomContext, TrialRoomModule } from '../core/roomContext'
 import { rooms } from '../content/rooms'
 import { centrepieces } from '../rooms/centrepieces'
-import { Crescent, NeuronVault, Plaque, Spotlight, Bench, Visitor, branchAccent, colors } from '../kit'
+import { Crescent, NeuronVault, Plaque, Spotlight, Bench, branchAccent, colors } from '../kit'
+import { SilentVisitor } from './HallInterior'
 import { useMemoryLevel } from '../kit/hooks'
 import { CameraRig, flyTo, setView, type CamGoal } from './CameraRig'
 
@@ -68,7 +68,7 @@ export const viewpoints: { label: string; goal: CamGoal }[] = [
   { label: 'Le côté droit', goal: { target: [3, 1.3, 0], distance: 3.4, azimuth: 0.7, polar: 1.3 } },
 ]
 
-const ROOM_LIMITS = { minDistance: 1.6, maxDistance: ROOM_RADIUS - 1.4, minPolar: 0.55, maxPolar: 1.48, panRadius: 3.5, center: [0, 0, 0] as [number, number, number], drag: 'orbit' as const }
+export const ROOM_LIMITS = { minDistance: 1.6, maxDistance: ROOM_RADIUS - 1.4, minPolar: 0.55, maxPolar: 1.48, panRadius: 3.5, center: [0, 0, 0] as [number, number, number], drag: 'orbit' as const }
 
 function RoomCamera({ id }: { id: RoomId }) {
   useEffect(() => {
@@ -76,20 +76,6 @@ function RoomCamera({ id }: { id: RoomId }) {
     void flyTo(viewpoints[0].goal)
   }, [id])
   return <CameraRig />
-}
-
-function FloorArrows() {
-  return (
-    <>
-      {viewpoints.map((v, i) => (
-        <Html key={v.label} position={[v.goal.target[0], 0.05, v.goal.target[2] + (i === 0 ? 2.6 : 1.2)]} center zIndexRange={[20, 10]}>
-          <button type="button" className="floor-arrow" onClick={() => void flyTo(v.goal, ROOM_LIMITS)} aria-label={`Aller vers ${v.label.toLowerCase()}`}>
-            <svg viewBox="0 0 64 34" aria-hidden="true"><path d="M32 3 61 24 50 31 32 18 14 31 3 24Z" /></svg>
-          </button>
-        </Html>
-      ))}
-    </>
-  )
 }
 
 /** Shared shell of every room: vault, entrance, furniture, light. */
@@ -105,10 +91,9 @@ function Shell({ id, children }: { id: RoomId; children: ReactNode }) {
       <NeuronVault radius={ROOM_RADIUS} height={7.5} ribs={10} memory={memory} accent={accent}>
         <Plaque position={[2.8, 1.5, 2.4]} rotation={[0, -0.6, 0]} title={room.title} text={[room.subtitle, room.label ?? '', room.year].filter(Boolean).join(' · ')} width={1} memory={memory} />
         <Bench position={[0, 0, 4.4]} memory={memory} />
-        <Visitor position={[-4.6, 0, 2.2]} rotation={[0, 2.2, 0]} memory={memory} />
+        <SilentVisitor memory={memory} />
       </NeuronVault>
       <RoomCamera id={id} />
-      <FloorArrows />
       {children}
     </group>
   )

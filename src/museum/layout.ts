@@ -35,4 +35,4 @@ export function roomFacing(id: RoomId): number {
   return Math.atan2(x, z)
 }
 
-export const MAP_HOME = { target: [0, 1, 2] as V3, distance: 62, azimuth: 0.35, polar: 0.95 }
+export const MAP_HOME = { target: [-3, 3.5, -2] as V3, distance: 46, azimuth: -1.15, polar: 1.12 }

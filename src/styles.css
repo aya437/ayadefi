@@ -99,7 +99,8 @@ code { font-size: .85em; background: #0003; padding: .1em .35em; border-radius: 
 .minimap__room.is-ajar { fill: var(--brass); }
 .minimap__view { fill: none; stroke: var(--pearl); stroke-width: 1.2; }
 
-.map-pin-wrap { pointer-events: none; }
+.pins { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+.anchor { position: absolute; left: 0; top: 0; pointer-events: auto; will-change: transform; }
 .map-pin {
   pointer-events: auto; display: flex; align-items: center; gap: .45rem; min-height: 40px; white-space: nowrap;
   background: #070d18d0; border: 1px solid var(--line); border-radius: 999px; padding: .2rem .8rem .2rem .45rem; cursor: pointer; font-size: .92rem;
@@ -168,9 +169,9 @@ code { font-size: .85em; background: #0003; padding: .1em .35em; border-radius: 
 .refus__hint { color: var(--muted); position: relative; }
 
 /* glitch (one set of CSS effects, driven by --glitch) */
-:root[data-glitch] .museum:not(.no-glitch) .world { filter: saturate(calc(1 - var(--glitch) * .7)) brightness(calc(1 - var(--glitch) * .35)); }
 :root[data-glitch="refus"] .k-panel:not(.no-glitch), :root[data-glitch="grand-oubli"] .k-panel:not(.no-glitch) { opacity: calc(1 - var(--glitch) * .6); }
-.museum.is-forgotten .world { filter: saturate(.15) brightness(.8); }
+.museum.is-forgotten .k-panel { border-top-color: var(--forgotten); }
+.museum.is-forgotten .map-pin__dot { background: var(--forgotten) !important; box-shadow: none; }
 .no-glitch { filter: none !important; opacity: 1 !important; }
 
 /* pages */

@@ -32,18 +32,20 @@ export interface VaultProps {
   door?: boolean
   /** floating dust (off for small pods on the map) */
   dust?: boolean
+  /** thickness of the ribs at the floor */
+  ribRadius?: number
   children?: ReactNode
 }
 
 /** A domed room: tapered pearl ribs that flow into the crown, a glass skin, an arcade, a dark floor. */
-export function NeuronVault({ radius = 7, height = 7.5, ribs = 10, memory = 1, accent, door = true, dust = true, children }: VaultProps) {
+export function NeuronVault({ radius = 7, height = 7.5, ribs = 10, memory = 1, accent, door = true, dust = true, ribRadius = 0.32, children }: VaultProps) {
   const ribGeos = useMemo(
     () =>
       Array.from({ length: ribs }, (_, i) => {
         const a = (i / ribs) * Math.PI * 2 + Math.PI / ribs
-        return taperedTubeGeometry(`rib:${radius}:${height}:${ribs}:${i}`, ribPoints(radius, height, a), 0.32, 0.08, 40)
+        return taperedTubeGeometry(`rib:${radius}:${height}:${ribs}:${ribRadius}:${i}`, ribPoints(radius, height, a), ribRadius, ribRadius * 0.25, 40)
       }),
-    [radius, height, ribs],
+    [radius, height, ribs, ribRadius],
   )
   const skin = useMemo(() => {
     const prof: [number, number][] = []

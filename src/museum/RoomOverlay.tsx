@@ -8,8 +8,25 @@ import { useProgress } from '../core/store'
 import { announce } from '../core/ui'
 import { rooms } from '../content/rooms'
 import { Button, Label, MemoryText, Panel } from '../kit'
-import { RoomBoundary } from './RoomScene'
+import { RoomBoundary, ROOM_LIMITS, viewpoints } from './RoomScene'
+import { flyTo } from './CameraRig'
+import { Anchored } from '../kit'
 import { Finale } from './Finale'
+
+/** Floor arrows: walk between the viewpoints of a room. */
+export function FloorArrows() {
+  return (
+    <div className="pins">
+      {viewpoints.map((v, i) => (
+        <Anchored key={v.label} id={`arrow-${i}`} position={[v.goal.target[0], 0.05, v.goal.target[2] + (i === 0 ? 2.6 : 1.2)]}>
+          <button type="button" className="floor-arrow" onClick={() => void flyTo(v.goal, ROOM_LIMITS)} aria-label={`Aller vers ${v.label.toLowerCase()}`}>
+            <svg viewBox="0 0 64 34" aria-hidden="true"><path d="M32 3 61 24 50 31 32 18 14 31 3 24Z" /></svg>
+          </button>
+        </Anchored>
+      ))}
+    </div>
+  )
+}
 
 export function BackToMap({ dev }: { dev?: boolean }) {
   return (
@@ -65,6 +82,7 @@ export function TrialOverlay({ id, mod, error, ctx, dev }: { id: TrialId; mod: T
         {ctx.unlock === 1 && <Label tone="amber">Souvenir réveillé</Label>}
       </header>
       <BackToMap dev={dev} />
+      <FloorArrows />
       <Button className="help-btn no-glitch" aria-label="Revoir le tutoriel" onClick={() => setTuto(true)}>?</Button>
       {tuto && mod && <Tutorial steps={mod.config.tutorial} onClose={closeTuto} />}
       <div className="room-stage">
@@ -129,6 +147,7 @@ export function MemoryOverlay({ id }: { id: MemoryId }) {
   return (
     <div className="room-overlay">
       <BackToMap />
+      <FloorArrows />
       <Panel className="memory-panel" title={<MemoryText text={room.title} />}>
         <p className="memory-panel__meta">
           <Label tone={room.label === 'Réel' ? 'brass' : 'accent'}>{room.label}</Label> <Label>{room.year}</Label> {room.subtitle}
