@@ -244,7 +244,9 @@ export const MAP_LIMITS = { minDistance: 6.5, maxDistance: 95, minPolar: 0.3, ma
 
 export function MapScene({ capture = false }: { capture?: boolean }) {
   useEffect(() => {
-    setView(MAP_HOME, MAP_LIMITS)
+    // portrait screens see less width: step back so the three branches stay in view
+    const aspect = window.innerWidth / window.innerHeight
+    setView({ ...MAP_HOME, distance: MAP_HOME.distance * (aspect < 1 ? 1.9 : 1) }, MAP_LIMITS)
   }, [])
   return (
     <group>

@@ -21,6 +21,31 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const reduced = useSettings((s) => s.reducedMotion)
   const done = useRef(false)
+  const trail = useRef<SVGPathElement>(null)
+  const spark = useRef<SVGCircleElement>(null)
+
+  // the spark runs along the neuron (JS, so it works everywhere; instant with reduced motion)
+  useEffect(() => {
+    if (mode !== 'live') return
+    const path = trail.current
+    const dot = spark.current
+    if (!path || !dot) return
+    const len = path.getTotalLength()
+    path.style.strokeDasharray = `${len}`
+    const t0 = performance.now()
+    let raf = 0
+    const step = (now: number) => {
+      const t = reduced ? 1 : Math.min(1, (now - t0) / 14000)
+      const e = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2
+      const pt = path.getPointAtLength(e * len)
+      dot.setAttribute('cx', String(pt.x))
+      dot.setAttribute('cy', String(pt.y))
+      path.style.strokeDashoffset = `${len * (1 - e)}`
+      if (t < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [mode, reduced])
 
   const finish = () => {
     if (done.current) return
@@ -72,12 +97,8 @@ export function Intro({ onDone }: { onDone: () => void }) {
             </radialGradient>
           </defs>
           <path d={NEURON} className="intro__axon" />
-          <path d={NEURON} className="intro__trail" pathLength={1} />
-          {!reduced && (
-            <circle r="26" fill="url(#spark)">
-              <animateMotion dur="14s" fill="freeze" path={NEURON} keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".5 0 .3 1" />
-            </circle>
-          )}
+          <path ref={trail} d={NEURON} className="intro__trail" />
+          <circle ref={spark} r="26" fill="url(#spark)" />
         </svg>
       )}
       <div className="intro__actions">

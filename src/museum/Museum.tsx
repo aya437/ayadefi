@@ -8,13 +8,15 @@ import { searchParam } from '../core/router'
 import { useProgress, useSettings } from '../core/store'
 import { useUi } from '../core/ui'
 import { Dialogue } from '../kit/Dialogue'
-import { AnchorProjector, CodeEnvironment, Post } from '../kit'
+import { AnchorProjector, CodeEnvironment, MoonIcon, Post } from '../kit'
 import { MapScene } from './MapScene'
 import { Carnet, MapCard, MapControls, MapPins, MiniMap, Onboarding, Refus, Search, SettingsPanel, TopBar } from './Overlays'
 import { Quiz } from './Quiz'
 import { MemoryRoom3D, TrialRoom3D, useTrialModule } from './RoomScene'
 import { MemoryOverlay, TrialOverlay } from './RoomOverlay'
 import { refuse } from './navigation'
+import { nudge, useCam } from './CameraRig'
+import { roomTone } from '../core/audio'
 import { LuneMascot } from './Lune'
 import { ForgottenWelcome, HandItem, OubliOverlay, SkipSequence, VeilleurProof } from './StoryOverlays'
 import { useStoryDirector } from './story'
@@ -26,6 +28,7 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
   const capture = searchParam('capture') === 'first-frame'
   const reduced = useSettings((s) => s.reducedMotion)
   const [fade, setFade] = useState(false)
+  const [ready, setReady] = useState(false)
 
   // a locked room reached by its address plays the refus scene, then returns to the map
   const allowed = !room || dev || canEnter(p, room, { jury })
@@ -52,17 +55,44 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
 
   const shown = allowed ? room : null
   useStoryDirector(!shown && !dev, shown)
+  const sound = useSettings((s) => s.sound)
+  useEffect(() => roomTone(sound && !!shown), [sound, shown])
+  // keyboard on the map: arrows move, + and - zoom (when no field has focus)
+  useEffect(() => {
+    if (shown) return
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (t.closest('input, textarea, select, [role="dialog"]')) return
+      const d = useCam.getState().goal.distance * 0.08
+      const move: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }
+      if (move[e.key]) {
+        e.preventDefault()
+        nudge({ pan: move[e.key] })
+      }
+      if (e.key === '+' || e.key === '=') nudge({ zoom: 0.8 })
+      if (e.key === '-') nudge({ zoom: 1.25 })
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [shown])
+
   const trialId = (shown && kindOf(shown) === 'trial' ? shown : 'salle-1') as TrialId
   const isTrial = !!shown && kindOf(shown) === 'trial'
   const ctx = useRoomContext(trialId, { dev })
   const { mod, error } = useTrialModule(isTrial ? trialId : null)
   return (
     <div className={`museum${p.finale === 'forgotten' ? ' is-forgotten' : ''}${shown ? ' has-room' : ''}`}>
-      <World capture={capture} forgotten={p.finale === 'forgotten' ? 1 : 0} dawn={p.finale === 'restored' ? 1 : 0}>
+      <World capture={capture} forgotten={p.finale === 'forgotten' ? 1 : 0} dawn={p.finale === 'restored' ? 1 : 0} onReady={() => setReady(true)}>
         {!shown ? <MapScene capture={capture} /> : isTrial ? <TrialRoom3D key={shown} id={trialId} mod={mod} ctx={ctx} /> : <MemoryRoom3D key={shown} id={shown as MemoryId} />}
       </World>
       {shown && !capture && (isTrial ? <TrialOverlay key={shown} id={trialId} mod={mod} error={error} ctx={ctx} dev={dev} /> : <MemoryOverlay key={shown} id={shown as MemoryId} />)}
       <div className={`fade${fade ? ' is-on' : ''}`} aria-hidden="true" />
+      {!ready && !capture && (
+        <div className="loader" role="status">
+          <MoonIcon phase={0.2} size={56} />
+          <p>Le musée se souvient…</p>
+        </div>
+      )}
       {!capture && (
         <>
           {!shown && (
@@ -94,6 +124,15 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
   )
 }
 
+/** Tells the interface when the first frames are drawn (the loader then fades). */
+function Ready({ onReady }: { onReady: () => void }) {
+  const n = useRef(0)
+  useFrame(() => {
+    if (++n.current === 4) onReady()
+  })
+  return null
+}
+
 /** Picks a render quality from the measured frame rate (setting "Automatique"). */
 function AutoQuality() {
   const acc = useRef({ t: 0, n: 0, done: false })
@@ -118,7 +157,7 @@ export function useQuality(): 'low' | 'medium' | 'high' {
 }
 
 /** The single canvas. Quality: pixel ratio, bloom and shadows follow the setting. */
-function World({ children, capture, forgotten, dawn }: { children: ReactNode; capture: boolean; forgotten: number; dawn: number }) {
+function World({ children, capture, forgotten, dawn, onReady }: { children: ReactNode; capture: boolean; forgotten: number; dawn: number; onReady: () => void }) {
   const quality = useQuality()
   const dpr: [number, number] = capture ? [1, 1] : quality === 'low' ? [0.7, 1] : quality === 'high' ? [1, 2] : [1, 1.4]
   return (
@@ -139,6 +178,7 @@ function World({ children, capture, forgotten, dawn }: { children: ReactNode; ca
         <CodeEnvironment intensity={0.16} />
         <AnchorProjector />
         <AutoQuality />
+        <Ready onReady={onReady} />
         <Post quality={quality} forgotten={forgotten} dawn={dawn} frozen={capture} />
       </Suspense>
     </Canvas>
