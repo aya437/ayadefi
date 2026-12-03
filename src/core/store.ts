@@ -4,13 +4,19 @@ import {
   answerRecall,
   completeTrial,
   initialProgress,
+  OLD_STORAGE_KEYS,
   parseProgress,
-  placeObject,
+  placeLamp,
   startGrandOubli,
   STORAGE_KEY,
+  visitRoom,
+  writeLetter,
   type Branch,
-  type Decision,
+  type Fading,
+  type Language,
+  type Letter,
   type Level,
+  type MemoryId,
   type Progress,
   type RoomId,
   type TrialId,
@@ -33,9 +39,12 @@ function safeStorage(): Storage | null {
 
 function load(): Progress {
   const s = typeof window === 'undefined' ? null : safeStorage()
-  const saved = parseProgress(s?.getItem(storageKey()) ?? null)
-  if (!saved) return initialProgress()
-  return { ...saved, visits: saved.visits + 1 }
+  // saves from the old story cannot be read: they are dropped and the visit starts again
+  OLD_STORAGE_KEYS.forEach((k) => {
+    s?.removeItem(k)
+    s?.removeItem(`dev:${k}`)
+  })
+  return parseProgress(s?.getItem(storageKey()) ?? null) ?? initialProgress()
 }
 
 function save(p: Progress) {
@@ -48,24 +57,22 @@ function save(p: Progress) {
 
 interface ProgressStore {
   p: Progress
-  /** jury mode (?jury=1): every door open, progress untouched */
+  /** jury mode (?jury=1): every door open, progress untouched, no Grand Oubli */
   jury: boolean
-  /** called by the core quiz only, after a passed quiz */
+  /** called by the core only, when a trial calls complete() (and its optional quiz is passed) */
   setTrialDone(id: TrialId): void
   setLevel(level: Level): void
-  collect(b: Branch): void
-  visitFuture(b: Branch): void
+  setFading(f: Fading): void
+  setLanguage(l: Language): void
+  /** the « Laissez-passer » from the front desk */
+  takePass(): void
+  visit(id: MemoryId): void
   hear(id: string): void
   markRefused(id: RoomId): void
-  addShards(n: number): void
-  spendShards(n: number): boolean
-  addDecision(d: Decision): void
-  toggleBug(id: string): void
-  setRoute(route: RoomId[]): void
   grandOubli(): void
-  place(): void
+  placeLamp(): void
   recall(b: Branch): void
-  setWish(text: string): void
+  writeLetter(l: Omit<Letter, 'date'>): void
   /** "Recommencer": the only real reset */
   restart(): void
   /** dev toolbar only */
@@ -84,30 +91,24 @@ export const useProgress = create<ProgressStore>((set, get) => {
     jury: typeof location !== 'undefined' && new URLSearchParams(location.search).get('jury') === '1',
     setTrialDone: (id) => update((p) => completeTrial(p, id)),
     setLevel: (level) => update((p) => (p.level === level ? p : { ...p, level })),
-    collect: (b) => update((p) => (p.collected[b] ? p : { ...p, collected: { ...p.collected, [b]: true } })),
-    visitFuture: (b) => update((p) => (p.visitedFuture[b] ? p : { ...p, visitedFuture: { ...p.visitedFuture, [b]: true } })),
+    setFading: (fading) => update((p) => (p.fading === fading ? p : { ...p, fading })),
+    setLanguage: (language) => update((p) => (p.language === language ? p : { ...p, language })),
+    takePass: () => update((p) => (p.pass ? p : { ...p, pass: true })),
+    // judges walking with ?jury=1 leave the visitor's progress untouched
+    visit: (id) => (get().jury ? undefined : update((p) => visitRoom(p, id))),
     hear: (id) => update((p) => (p.heard.includes(id) ? p : { ...p, heard: [...p.heard, id] })),
     markRefused: (id) => update((p) => (p.refused.includes(id) ? p : { ...p, refused: [...p.refused, id] })),
-    addShards: (n) => update((p) => ({ ...p, shards: Math.max(0, Math.round(p.shards + n)) })),
-    spendShards: (n) => {
-      if (get().p.shards < n) return false
-      update((p) => ({ ...p, shards: p.shards - n }))
-      return true
-    },
-    addDecision: (d) => update((p) => ({ ...p, register: [...p.register, d] })),
-    toggleBug: (id) =>
-      update((p) => ({ ...p, bugs: p.bugs.includes(id) ? p.bugs.filter((b) => b !== id) : [...p.bugs, id] })),
-    setRoute: (route) => update((p) => ({ ...p, route })),
     grandOubli: () => update(startGrandOubli),
-    place: () => update(placeObject),
+    placeLamp: () => update(placeLamp),
     recall: (b) => update((p) => answerRecall(p, b)),
-    setWish: (text) => update((p) => ({ ...p, wish: text.slice(0, 140) })),
+    writeLetter: (l) => update((p) => writeLetter(p, l)),
     restart: () => {
       const p = initialProgress()
       save(p)
       set({ p })
     },
-    devSetValue: (id, v) => update((p) => ({ ...p, values: { ...p.values, [id]: v } })),
+    devSetValue: (id, v) =>
+      update((p) => ({ ...p, values: { ...p.values, [id]: v }, lampFound: id === 'salle-3' && v === 1 ? true : p.lampFound })),
   }
 })
 
@@ -120,8 +121,6 @@ export interface Settings {
   timer: boolean
   quality: 'auto' | 'low' | 'medium' | 'high'
   textSize: 1 | 1.25 | 1.5 | 2
-  /** Lune the mascot */
-  mascot: { reduced: boolean; silent: boolean; chatter: number; clippy: boolean }
   /** room 2: typing rhythm used as a weak clue */
   typingClues: boolean
   /** warning screen already accepted */
@@ -138,7 +137,6 @@ export const defaultSettings = (): Settings => ({
   timer: true,
   quality: 'auto',
   textSize: 1,
-  mascot: { reduced: false, silent: false, chatter: 0.5, clippy: false },
   typingClues: true,
   warned: false,
 })
@@ -150,7 +148,8 @@ function loadSettings(): Settings {
     if (!raw) return d
     const s = JSON.parse(raw)
     if (typeof s !== 'object' || s === null) return d
-    return { ...d, ...s, mascot: { ...d.mascot, ...(s.mascot ?? {}) }, sound: false }
+    delete s.mascot
+    return { ...d, ...s, sound: false }
   } catch {
     return d
   }
@@ -158,7 +157,6 @@ function loadSettings(): Settings {
 
 interface SettingsStore extends Settings {
   set(patch: Partial<Settings>): void
-  setMascot(patch: Partial<Settings['mascot']>): void
 }
 
 export const useSettings = create<SettingsStore>((set, get) => {
@@ -166,7 +164,6 @@ export const useSettings = create<SettingsStore>((set, get) => {
     try {
       const data: Partial<SettingsStore> = { ...get() }
       delete data.set
-      delete data.setMascot
       safeStorage()?.setItem(SETTINGS_KEY, JSON.stringify(data))
     } catch {
       /* ignore */
@@ -176,10 +173,6 @@ export const useSettings = create<SettingsStore>((set, get) => {
     ...loadSettings(),
     set: (patch) => {
       set(patch)
-      persist()
-    },
-    setMascot: (patch) => {
-      set({ mascot: { ...get().mascot, ...patch } })
       persist()
     },
   }

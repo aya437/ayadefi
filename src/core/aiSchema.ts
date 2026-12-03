@@ -2,18 +2,27 @@
 
 export type AITask = 'croupier' | 'inspecteur'
 
+/** Le Salon de la Roulette: the croupier comments on each spin and, on lower levels, rephrases the clue. */
 export interface CroupierInput {
-  cardId: string
-  /** decided by the game from our content, never by the AI */
-  truthful: boolean
-  /** previous bets, to adapt the tone */
-  history: { cardId: string; certainty: number; correct: boolean }[]
+  level: 'facile' | 'moyen' | 'difficile'
+  /** how many spins so far (0..999) */
+  spin: number
+  /** 0 = no help yet, 3 = the clearest the room allows */
+  hintStage: 0 | 1 | 2 | 3
+  /** what the visitor bet on, in words ('rouge', '17', 'pair'), or null */
+  lastBet: string | null
+  /** what the wheel gave, in words ('17 rouge'), or null before the first spin */
+  outcome: string | null
+  /** the visitor already did the hidden action */
+  actionDone: boolean
+  /** optional: the clue the room shows now, for the croupier to rephrase. Never send the action itself. */
+  clue?: string
 }
 export interface CroupierOutput {
-  story: string
-  explain: string
-  /** one short dealer remark adapted to the visitor */
+  /** one short remark, in character */
   remark: string
+  /** a rephrased clue, or null. Always null on the hard level. Never names the action. */
+  hint: string | null
 }
 
 export interface InspecteurAnswer {
@@ -50,8 +59,7 @@ export const LIMITS = {
   answerChars: 400,
   answers: 8,
   replyChars: 320,
-  storyChars: 360,
-  cardId: 40,
+  clueChars: 200,
 }
 
 const str = (v: unknown, max: number) => typeof v === 'string' && v.trim().length > 0 && v.length <= max
@@ -59,19 +67,27 @@ const num = (v: unknown, a: number, b: number) => typeof v === 'number' && Numbe
 
 export function validCroupierInput(v: unknown): v is CroupierInput {
   const d = v as CroupierInput
+  const short = (x: unknown) => x === null || (typeof x === 'string' && x.length <= 40)
   return (
     !!d &&
-    str(d.cardId, LIMITS.cardId) &&
-    typeof d.truthful === 'boolean' &&
-    Array.isArray(d.history) &&
-    d.history.length <= 10 &&
-    d.history.every((h) => str(h.cardId, LIMITS.cardId) && num(h.certainty, 0, 3) && typeof h.correct === 'boolean')
+    ['facile', 'moyen', 'difficile'].includes(d.level) &&
+    num(d.spin, 0, 999) &&
+    [0, 1, 2, 3].includes(d.hintStage) &&
+    short(d.lastBet) &&
+    short(d.outcome) &&
+    typeof d.actionDone === 'boolean' &&
+    (d.clue === undefined || (typeof d.clue === 'string' && d.clue.length <= LIMITS.clueChars))
   )
 }
 
 export function validCroupierOutput(v: unknown): v is CroupierOutput {
   const d = v as CroupierOutput
-  return !!d && str(d.story, LIMITS.storyChars) && str(d.explain, LIMITS.storyChars) && str(d.remark, 200)
+  return !!d && str(d.remark, 200) && (d.hint === null || str(d.hint, LIMITS.clueChars))
+}
+
+/** Server and client rule: the hard level never gets a hint. */
+export function enforceCroupierRules(input: CroupierInput, out: CroupierOutput): CroupierOutput {
+  return input.level === 'difficile' || input.hintStage === 0 ? { ...out, hint: null } : out
 }
 
 export function validInspecteurInput(v: unknown): v is InspecteurInput {

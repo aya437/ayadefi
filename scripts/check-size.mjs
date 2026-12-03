@@ -27,7 +27,7 @@ const entryKey = Object.keys(manifest).find((k) => manifest[k].isEntry)
 const mapChunks = closure(entryKey)
 report('JavaScript to show the map', [...mapChunks].reduce((a, k) => a + gz(manifest[k].file), 0), LIMITS.map)
 
-for (const [n, dir] of [[1, 'salle-1-hasard'], [2, 'salle-2-soupcons'], [3, 'salle-3-veilleur']]) {
+for (const [n, dir] of [[1, 'salle-1-hasard'], [2, 'salle-2-soupcons'], [3, 'salle-3-casse-site']]) {
   const key = Object.keys(manifest).find((k) => k.includes(`src/rooms/${dir}/index.ts`))
   if (!key) { console.log(`FAIL room ${n} chunk not found`); failed = true; continue }
   const own = [...closure(key)].filter((k) => !mapChunks.has(k))

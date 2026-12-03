@@ -2,7 +2,7 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { canEnter, kindOf, type MemoryId, type RoomId, type TrialId } from '../core/progress'
+import { canEnter, kindOf, shouldStartGrandOubli, type MemoryId, type RoomId, type TrialId } from '../core/progress'
 import { useRoomContext } from '../core/roomContext'
 import { searchParam } from '../core/router'
 import { useProgress, useSettings } from '../core/store'
@@ -17,9 +17,9 @@ import { MemoryOverlay, TrialOverlay } from './RoomOverlay'
 import { refuse } from './navigation'
 import { nudge, useCam } from './CameraRig'
 import { roomTone } from '../core/audio'
-import { LuneMascot } from './Lune'
-import { ForgottenWelcome, HandItem, OubliOverlay, SkipSequence, VeilleurProof } from './StoryOverlays'
-import { useStoryDirector } from './story'
+import { finishTrial } from './unlock'
+import { ForgottenWelcome, LampInPocket, OubliOverlay, SkipSequence } from './StoryOverlays'
+import { playGrandOubli, useStoryDirector } from './story'
 import { DevToolbar } from '../pages/DevToolbar'
 
 export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boolean }) {
@@ -31,10 +31,13 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
   const [ready, setReady] = useState(false)
 
   // a locked room reached by its address plays the refus scene, then returns to the map
-  const allowed = !room || dev || canEnter(p, room, { jury })
+  // the last door reached by its address starts the Grand Oubli too
+  const oubli = !!room && !dev && shouldStartGrandOubli(p, room, { jury })
+  const allowed = !room || dev || (canEnter(p, room, { jury }) && !oubli)
   useEffect(() => {
-    if (room && !allowed) void refuse(room)
-  }, [room, allowed])
+    if (oubli) void playGrandOubli()
+    else if (room && !allowed) void refuse(room)
+  }, [room, allowed, oubli])
 
   // short crossfade between places: no visible page load
   useEffect(() => {
@@ -54,7 +57,7 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
   }, [])
 
   const shown = allowed ? room : null
-  useStoryDirector(!shown && !dev, shown)
+  useStoryDirector(!shown && !dev)
   const sound = useSettings((s) => s.sound)
   useEffect(() => roomTone(sound && !!shown), [sound, shown])
   // keyboard on the map: arrows move, + and - zoom (when no field has focus)
@@ -78,7 +81,7 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
 
   const trialId = (shown && kindOf(shown) === 'trial' ? shown : 'salle-1') as TrialId
   const isTrial = !!shown && kindOf(shown) === 'trial'
-  const ctx = useRoomContext(trialId, { dev })
+  const ctx = useRoomContext(trialId, { dev, onComplete: finishTrial })
   const { mod, error } = useTrialModule(isTrial ? trialId : null)
   return (
     <div className={`museum${p.finale === 'forgotten' ? ' is-forgotten' : ''}${shown ? ' has-room' : ''}`}>
@@ -105,13 +108,11 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
             </>
           )}
           <TopBar />
-          <HandItem />
-          {!dev && <LuneMascot />}
+          <LampInPocket />
           <Dialogue />
           <SkipSequence />
           <OubliOverlay />
           <ForgottenWelcome />
-          <VeilleurProof />
           <Refus />
           <Quiz />
           <Carnet />

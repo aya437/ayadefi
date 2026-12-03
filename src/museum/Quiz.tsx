@@ -7,8 +7,7 @@ import { announce, useUi } from '../core/ui'
 import { sfx } from '../core/audio'
 import { Button, Timer } from '../kit'
 import { loadTrial } from './RoomScene'
-import { playUnlock } from './unlock'
-import { luneSays } from './Lune'
+import { passTrial } from './unlock'
 
 export function Quiz() {
   const room = useUi((s) => s.quizFor)
@@ -24,6 +23,7 @@ export function Quiz() {
     let alive = true
     void loadTrial(room).then((m) => {
       if (!alive) return
+      if (!m.quiz) return void useUi.getState().set({ quizFor: null })
       setQs(prepareQuiz(m.quiz, level, seed))
       setState(startQuiz())
     })
@@ -50,13 +50,11 @@ export function Quiz() {
       announce('Ce n’est pas la bonne réponse.')
     } else sfx('click')
     if (next.status === 'passed') {
-      useProgress.getState().setTrialDone(room)
       close()
-      void playUnlock(room)
+      passTrial(room)
     }
     if (next.status === 'failed') {
       void speak('quiz-2')
-      luneSays('failed')
     }
   }
   return (

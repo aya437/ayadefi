@@ -1,10 +1,23 @@
 // Tiny history router: every room has its own address and the back button works.
 import { useSyncExternalStore } from 'react'
-import type { RoomId } from './progress'
+import type { MemoryId, RoomId } from './progress'
+
+/** Public addresses of the memory rooms (DIRECTION §2). */
+export const MEMORY_SLUGS: Record<MemoryId, string> = {
+  'passe-1': 'hasards-heureux',
+  'futur-1': 'vie-connectee',
+  'passe-2': 'piece-vide',
+  'futur-2': 'vingt-watts',
+  'passe-3': 'chaise-2100',
+  'futur-3': 'chambre-forte',
+}
+const BY_SLUG = Object.fromEntries(Object.entries(MEMORY_SLUGS).map(([id, slug]) => [slug, id])) as Record<string, MemoryId>
 
 export type Route =
   | { name: 'map' }
   | { name: 'room'; room: RoomId }
+  /** an old address (/passe/N, /futur/N): replaced by the new one */
+  | { name: 'redirect'; to: string }
   | { name: 'plan' }
   | { name: 'credits' }
   | { name: 'dev' }
@@ -19,14 +32,19 @@ export function parseRoute(pathname: string): Route {
   if (path === '/credits') return { name: 'credits' }
   if (path === '/dev') return { name: 'dev' }
   if (path === '/dev/kit') return { name: 'dev-kit' }
-  let m = path.match(/^\/(salle|passe|futur)\/([123])$/)
-  if (m) return { name: 'room', room: `${m[1]}-${m[2]}` as RoomId }
+  let m = path.match(/^\/salle\/([123])$/)
+  if (m) return { name: 'room', room: `salle-${m[1]}` as RoomId }
+  m = path.match(/^\/memoire\/([a-z0-9-]+)$/)
+  if (m && BY_SLUG[m[1]]) return { name: 'room', room: BY_SLUG[m[1]] }
+  m = path.match(/^\/(passe|futur)\/([123])$/)
+  if (m) return { name: 'redirect', to: roomPath(`${m[1]}-${m[2]}` as MemoryId) }
   m = path.match(/^\/dev\/salle\/([123])$/)
   if (m) return { name: 'dev-room', room: `salle-${m[1]}` as RoomId }
   return { name: 'not-found' }
 }
 
-export const roomPath = (id: RoomId) => `/${id.replace('-', '/')}`
+export const roomPath = (id: RoomId) =>
+  id.startsWith('salle') ? `/salle/${id.slice(-1)}` : `/memoire/${MEMORY_SLUGS[id as MemoryId]}`
 
 const listeners = new Set<() => void>()
 const notify = () => listeners.forEach((l) => l())

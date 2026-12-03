@@ -52,7 +52,7 @@ export function skipLine() {
 }
 
 export interface SpeakOptions {
-  /** quiet lines (mascot silenced) only go to the notebook and a discreet subtitle */
+  /** reserved: quieter delivery for background lines */
   quiet?: boolean
 }
 
@@ -127,8 +127,8 @@ export async function speakAll(ids: string[]) {
   return true
 }
 
-/** An extra line, as text only (teams, mascot small talk, AI replies). */
-export function say(text: string, speaker = 'Lune'): Promise<void> {
+/** An extra line, as text only (teams, AI replies). */
+export function say(text: string, speaker = 'Selma'): Promise<void> {
   stopCurrent()
   const my = ++seq
   useUi.getState().set({ subtitle: { key: my, id: null, speaker, text: text.slice(0, 400), broken: false } })

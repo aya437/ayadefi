@@ -11,9 +11,11 @@ export const config: RoomConfig = {
     difficile: { answers: 8, hints: false },
   },
   tutorial: [
-    'L’inspecteur Quartier vous soupçonne d’être une IA.',
+    'L’inspecteur Turing-46 vérifie que vous êtes humain.',
     'Répondez à ses questions, de 5 à 8. L’aiguille du soupçon bouge à chaque réponse.',
-    'Vous pouvez quitter l’interrogatoire à tout moment. Tous les verdicts valident l’épreuve.',
+    'Vous pouvez partir à tout moment. Quel que soit le verdict, le tampon vous laisse passer.',
   ],
-  voices: ['s2-1', 's2-2', 's2-3', 's2-4', 's2-5', 's2-6', 's2-human', 's2-ai', 's2-unsure', 's2-end', 'quiz-1', 'quiz-2', 'unlock-2'],
+  voices: ['s2-in', 's2-ask', 's2-end', 'unlock-1'],
+  stage: { surface: 'desk', safeArea: { top: 0.16, right: 0.08, bottom: 0.16, left: 0.08 } },
+  quiz: false,
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { answerQuiz, prepareQuiz, startQuiz, validateQuiz, type RoomQuiz } from './quiz'
 import quiz1 from '../rooms/salle-1-hasard/quiz'
 import quiz2 from '../rooms/salle-2-soupcons/quiz'
-import quiz3 from '../rooms/salle-3-veilleur/quiz'
+import quiz3 from '../rooms/salle-3-casse-site/quiz'
 
 const q = (n: number) => ({ q: `Q${n}`, choices: ['a', 'b', 'c'], answer: 0 })
 const quiz: RoomQuiz = { facile: [q(1), q(2), q(3)], moyen: [q(1), q(2), q(3), q(4)], difficile: [1, 2, 3, 4, 5].map(q) }

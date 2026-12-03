@@ -1,12 +1,12 @@
 import { Bench, GlassCase, Pedestal, Plaque, RopeBarrier, Spotlight, Stage, Visitor, latheGeometry, velvetMaterial, brassMaterial, colors, type ProjectProps } from '../../kit'
 
-// The 3D set of room 1: a velvet-dark card room. Furnished and lit; the stage is yours.
+// The 3D set of room 1: Le Salon de la Roulette (temporary; the lead builds the real set in prompt 06).
 export default function Scene({ ctx }: ProjectProps) {
   const memory = ctx.unlock ? 1 : 0.8
   return (
     <group>
       <Stage memory={memory}>
-        {/* card table: replace with your project */}
+        {/* the table: your project lives here */}
         <mesh geometry={latheGeometry('card-table', [[0, 0], [0.25, 0], [0.12, 0.1], [0.1, 0.72], [1.2, 0.74], [1.25, 0.8], [0, 0.8]], 48)} material={brassMaterial(memory)} castShadow />
         <mesh position={[0, 0.81, 0]} rotation={[-Math.PI / 2, 0, 0]} material={velvetMaterial(colors.velvet)}>
           <circleGeometry args={[1.18, 48]} />
@@ -22,7 +22,7 @@ export default function Scene({ ctx }: ProjectProps) {
       </GlassCase>
       <Plaque position={[4.6, 1.2, -1.75]} title="Roulette de 1952" text="37 cases. La banque gagne 1 fois sur 37. Ici, on ne mise jamais d’argent." width={0.6} memory={memory} />
       <Pedestal position={[-4.6, 0, -2.4]} memory={memory} />
-      <Plaque position={[-4.6, 1.25, -2.4]} rotation={[-0.5, 0.6, 0]} title="Le Cabinet du Hasard" text="On ne joue pas d’argent. On joue ce qu’on croit savoir." width={0.7} memory={memory} />
+      <Plaque position={[-4.6, 1.25, -2.4]} rotation={[-0.5, 0.6, 0]} title="Le Salon de la Roulette" text="On y gagne des années, jamais de l’argent." width={0.7} memory={memory} />
       <Visitor position={[-2.8, 0, 3.6]} rotation={[0, 2.6, 0]} />
     </group>
   )

@@ -1,23 +1,43 @@
 // Scripted versions of the two AI tasks. Used when there is no key, the service fails or the limit
 // is reached. They must be good enough to play the whole game: the game never blocks.
-import { cards } from '../content/cards'
+import { enforceCroupierRules } from './aiSchema'
 import type { CroupierInput, CroupierOutput, InspecteurInput, InspecteurOutput, Verdict } from './aiSchema'
 
 const pick = <T,>(arr: T[], n: number) => arr[Math.abs(n) % arr.length]
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)
 
-export function croupierFallback(input: CroupierInput): CroupierOutput {
-  const card = cards.find((c) => c.id === input.cardId) ?? cards[0]
-  const story = input.truthful ? card.truth : pick(card.bluffs, hash(card.id + input.history.length))
-  const last = input.history[input.history.length - 1]
-  let remark = 'Faites vos jeux.'
-  if (last && last.certainty >= 3 && !last.correct) remark = 'Vous étiez très sûr de vous, tout à l’heure. Moi aussi, j’ai l’air sûre.'
-  else if (last && last.certainty <= 1 && last.correct) remark = 'Vous aviez raison, mais vous n’osiez pas. Osez un peu.'
-  else if (last && last.correct) remark = 'La table vous sourit. Pour l’instant.'
-  return { story, explain: card.explain, remark }
+// ---------- the croupier of Le Salon de la Roulette, scripted ----------
+
+const FIRST = ['Faites vos jeux. Ici, on ne mise que du temps.', 'Bonsoir. La roue est lente ce soir, comme moi.']
+const LOST = [
+  'La roue a de la mémoire. Elle vous attend.',
+  'Pas cette fois. L’année ne sortira pas toute seule.',
+  'Rien. Les années aiment qu’on fasse quelque chose pour elles.',
+  'Encore raté. Je commence à vous apprécier.',
+]
+const DONE = ['Tiens. La roue tourne autrement, maintenant.', 'Quelque chose a changé. Je l’entends dans la bille.']
+const WON = ['Elle est tombée. Je n’ai rien vu, rien dit.']
+
+/** Clues get clearer with the stage, but only ever point at the clue: the action is never named. */
+function rephrase(clue: string | undefined, stage: 1 | 2 | 3): string {
+  if (!clue) return ['Relisez ce qui est écrit sur la table.', 'L’indice est sur la table, pas dans la roue.', 'Levez les yeux de la roue. Ce qu’il faut faire est écrit près de vous.'][stage - 1]
+  if (stage === 1) return `Relisez bien : « ${clue} »`
+  if (stage === 2) return `« ${clue} » Ne cherchez pas loin. C’est dans ce salon.`
+  return `« ${clue} » Prenez-le au pied de la lettre, et faites-le.`
 }
 
-// ---------- Inspecteur Quartier, scripted ----------
+export function croupierFallback(input: CroupierInput): CroupierOutput {
+  const n = hash(`${input.spin}:${input.outcome ?? ''}`)
+  let remark: string
+  if (input.outcome === null) remark = pick(FIRST, n)
+  else if (input.actionDone) remark = pick(DONE, n)
+  else remark = pick(LOST, n)
+  if (input.outcome && /\bannée\b/i.test(input.outcome)) remark = WON[0]
+  const hint = input.hintStage === 0 ? null : rephrase(input.clue, input.hintStage)
+  return enforceCroupierRules(input, { remark, hint })
+}
+
+// ---------- Inspecteur Turing-46, scripted ----------
 
 export const INSPECTOR_QUESTIONS = [
   'Commençons simple. Qu’est-ce que vous avez mangé ce soir ?',

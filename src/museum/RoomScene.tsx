@@ -5,14 +5,13 @@ import type { RoomContext, TrialRoomModule } from '../core/roomContext'
 import { rooms } from '../content/rooms'
 import { centrepieces } from '../rooms/centrepieces'
 import { Crescent, NeuronVault, Plaque, Spotlight, Bench, branchAccent, colors } from '../kit'
-import { SilentVisitor } from './HallInterior'
 import { useMemoryLevel } from '../kit/hooks'
 import { CameraRig, flyTo, setView, type CamGoal } from './CameraRig'
 
 const loaders: Record<TrialId, () => Promise<{ default: TrialRoomModule }>> = {
   'salle-1': () => import('../rooms/salle-1-hasard'),
   'salle-2': () => import('../rooms/salle-2-soupcons'),
-  'salle-3': () => import('../rooms/salle-3-veilleur'),
+  'salle-3': () => import('../rooms/salle-3-casse-site'),
 }
 const cache = new Map<TrialId, Promise<TrialRoomModule>>()
 
@@ -89,9 +88,8 @@ function Shell({ id, children }: { id: RoomId; children: ReactNode }) {
       <fog attach="fog" args={[colors.night, 10, 28]} />
       <ambientLight intensity={0.12 + 0.1 * memory} />
       <NeuronVault radius={ROOM_RADIUS} height={7.5} ribs={10} memory={memory} accent={accent}>
-        <Plaque position={[2.8, 1.5, 2.4]} rotation={[0, -0.6, 0]} title={room.title} text={[room.subtitle, room.label ?? '', room.year].filter(Boolean).join(' · ')} width={1} memory={memory} />
+        <Plaque position={[2.8, 1.5, 2.4]} rotation={[0, -0.6, 0]} title={room.title} text={[room.wing, room.year].filter(Boolean).join(' · ')} width={1} memory={memory} />
         <Bench position={[0, 0, 4.4]} memory={memory} />
-        <SilentVisitor memory={memory} />
       </NeuronVault>
       <RoomCamera id={id} />
       {children}
@@ -122,7 +120,7 @@ export function MemoryRoom3D({ id }: { id: MemoryId }) {
     <Shell id={id}>
       <Piece memory={memory} />
       <Spotlight position={[0, 6.2, 0.5]} target={[0, 1, 0]} intensity={20 + 30 * memory} angle={0.4} />
-      <Plaque position={[0, 0.85, 1.6]} rotation={[-0.5, 0, 0]} title={room.title} text={room.label === 'Réel' ? 'Réel' : 'Imaginé'} width={0.7} memory={memory} />
+      <Plaque position={[0, 0.85, 1.6]} rotation={[-0.5, 0, 0]} title={room.title} text={room.subtitle} width={0.7} memory={memory} />
     </Shell>
   )
 }

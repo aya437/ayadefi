@@ -207,9 +207,9 @@ function Pulse() {
   )
 }
 
-/** The visitor's sentence becomes a star in the sky of the museum. */
+/** The letter to 2046 becomes a star in the sky of the museum. */
 function WishStar() {
-  const wish = useProgress((s) => s.p.wish)
+  const wish = useProgress((s) => s.p.letter)
   const ref = useRef<THREE.Mesh>(null)
   useFrame(({ clock }) => {
     if (ref.current) ref.current.scale.setScalar(0.6 + Math.sin(clock.elapsedTime * 1.3) * 0.08)

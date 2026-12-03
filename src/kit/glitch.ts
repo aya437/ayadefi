@@ -50,7 +50,7 @@ export function releaseGlitch() {
   setHeartLevel(1)
 }
 
-/** Public effect for teams: a small doubt, or the Veilleur alert. */
+/** Public effect for teams: a small doubt, or an alert. */
 export function glitch(scene: 'trace' | 'alerte') {
   if (scene === 'trace') return playGlitch('trace', 700, 0.6)
   return playGlitch('alerte', 3200, 0.8)

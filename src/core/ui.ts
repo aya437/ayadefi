@@ -18,7 +18,7 @@ interface UiStore {
   quizFor: TrialId | null
   refus: { room: RoomId; long: boolean; startedAt: number } | null
   glitch: { scene: GlitchScene; intensity: number } | null
-  panel: null | 'carnet' | 'settings' | 'search' | 'veilleur'
+  panel: null | 'carnet' | 'settings' | 'search'
   announce: string
   toast: string | null
   /** offline AI label */

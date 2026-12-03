@@ -1,0 +1,7 @@
+A full normal casino roulette build with a hidden year in the roulette. Each year has a hint of an action for the user to do. The year starts with a 0% possibility to hit; by figuring out the hint and doing the action, the probability of the year hitting rises to 100%, and when it hits, it automatically teleports the user to the principal challenge (the museum), where the door for that year is located, and opens a new memory.
+
+For the easy mode, it will provide an AI agent that helps the user find the hint or points to it if they take too long.
+
+For the medium mode, each time the user plays a turn and doesn't get it, the AI changes the hint to an easier-to-understand version.
+
+For the hard mode, it won't provide any help at all.

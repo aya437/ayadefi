@@ -169,7 +169,7 @@ export function voiceChain(effect: VoiceEffect): AudioNode | null {
   const input = c.createGain()
   const out = c.createGain()
   out.connect(master)
-  if (effect === 'lune' || effect === 'lost') {
+  if (effect === 'selma' || effect === 'lost') {
     const delay = c.createDelay(1)
     delay.delayTime.value = effect === 'lost' ? 0.31 : 0.19
     const fb = c.createGain()
@@ -190,7 +190,8 @@ export function voiceChain(effect: VoiceEffect): AudioNode | null {
         out.gain.setValueAtTime(1, at + 0.08 + Math.random() * 0.12)
       }
     }
-  } else if (effect === 'witness') {
+  } else if (effect === 'inspecteur') {
+    // heard through the glass of the booth
     const hp = c.createBiquadFilter()
     hp.type = 'highpass'
     hp.frequency.value = 380

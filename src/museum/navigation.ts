@@ -9,7 +9,6 @@ import { timing } from '../kit/tokens'
 import { playGlitch } from '../kit/glitch'
 import { sfx } from '../core/audio'
 import { playGrandOubli } from './story'
-import { luneSays } from './Lune'
 
 export function enterRoom(id: RoomId) {
   const { p, jury } = useProgress.getState()
@@ -41,6 +40,5 @@ export async function refuse(id: RoomId) {
   useProgress.getState().markRefused(id)
   if (location.pathname !== '/') navigate('/', { replace: true })
   refusing = false
-  luneSays('refused', id)
   await speak('no-out')
 }

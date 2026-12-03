@@ -1,0 +1,401 @@
+NUIT DE L'INFO 2026 — 20th EDITION
+
+The Museum of Humanity's
+Successes, 2006–2046
+
+Concept brief: what we built together, room by room, with the honest
+notes a jury would raise.
+
+ In one sentence
+ You walk, in first person, through the museum we visited in 2046. It is rebuilt from
+ our memories, and those memories are fading: every room pairs a real human
+ success from 2006–2026 with the success it led to by 2046, told through the people
+ behind it, and the visit ends with you writing a letter to 2046.
+
+Contents
+ • 1. What the subject asks
+ • 2. The core concept and the visitor's journey
+ • 3. The five rooms
+ • 4. The temporary exhibition
+ • 5. The fading-memory mechanic and accessibility
+ • 6. The exit room: a letter to 2046
+ • 7. Coherence check against the subject
+ • 8. Facts, corrections and jury risks
+ • 9. Build priorities for one night
+ • 10. Open decisions
+ • Sources
+
+Nuit de l'Info 2026 — Museum of Humanity's Successes — concept brief                   1
+1. What the subject asks
+
+The 2026 subject (the new one of the three) sets up a story: by typing anything into
+an obscure AI, participants were sent twenty years into the future. They saw the
+inventions and discoveries of 2046, a world where, despite sometimes terrible
+events, humanity found a way to live and grow intelligently. Back in 2026, they must
+build a museum of humanity's successes to share what they saw and guide
+today's "Nuitudiants".
+
+What the subject explicitly mentions:
+
+ • The period 2006–2046: inventions, discoveries and innovations.
+ • Who made them: slightly mad scientists, independent inventors (Concours Lépine),
+
+    passionate collectives, committed teams, and happy accidents. It asks which
+    human adventures deserve to be remembered.
+ • Museum formats: guided tours, themed rooms, unusual collections,
+    permanent or temporary exhibitions.
+ • The twist: "your memories of the future are already fading. Time is running
+    out."
+ • A museum open to everyone and accessible to as many people as possible.
+ • The goal: transmit, inspire, and make people want to build the future glimpsed.
+ • The final call: "Faites nous rêver !" (make us dream). The sign-off "don't forget
+    to have fun" is a friendly wish, not a judging criterion.
+
+2. The core concept and the visitor's journey
+
+Narrative
+
+ • First-person POV, written in the second person ("You enter..."). The visitor
+    relives the visit we made to the museum in 2046.
+
+ • The website is our memory of that visit. That is why it fades: the subject's
+    twist becomes the reason the museum behaves the way it does.
+
+ • The guide is the human curator we met in 2046, rebuilt from our memories.
+    Badge: "100% human guide", which links to the GenAI room.
+
+ • Tone: warm and wonder-filled, with light humour. Not sarcastic, so it stays in line
+    with "make us dream".
+
+ • People over companies: every exhibit is told through a person or a group, as the
+    subject asks.
+
+Nuit de l'Info 2026 — Museum of Humanity's Successes — concept brief                    2
+Visitor journey
+
+Step             What happens
+
+1. Entrance      The guide welcomes you. The "Memory fading" setting (Normal /
+                 Slow / Off) and language choice are shown here, not hidden in a menu.
+
+2. Rooms         Five themed rooms, each built from the same template: the people, a
+                 2006–2026 panel, a 2026–2046 panel, one interaction.
+
+3. Temporary     "20 years of Nuit de l'Info, 2007–2026", closes at dawn.
+exhibition
+
+4. Exit room     "A letter to 2046": pick an action card, write a human-only message,
+                 get your museum ticket.
+
+Navigation: 2D illustrated rooms seen from the front, with doors and exhibits you click or reach
+with the keyboard. A 3D first-person museum would take the whole night and is hard to make
+accessible.
+
+3. The five rooms
+
+Room 1 — Connected life
+
+People featured: ordinary users (a grandmother video-calling her grandson
+abroad), an Uber driver, an Airbnb host, Nick Hughes and Susie Lonie (M-Pesa).
+
+2006 – 2026: what really happened
+The smartphone (from 2007) and the apps that changed whole sectors, each in its
+own display case: transport (Uber, Bolt, InDrive, Careem), money (M-Pesa, Kenya
+2007: people without a bank account could send and receive money by phone),
+navigation (Google Maps), lodging (Airbnb), communication (video calls that kept
+school, work and families going during COVID). Keep it to 4–5 cases.
+
+2026 – 2046: the future success (fiction, told as history)
+People get their attention back. Phones still exist and are great, but they are built
+to serve you, not hook you. Apps must include natural stopping points, like nutrition
+labels on food. A generation won its time back. The message is balance, not rejection
+of technology.
+
+Exhibit & interaction
+"The last infinite scroll", preserved under glass like an extinct species. The visitor
+scrolls a feed that looks endless and finally reaches the end: "Congratulations. In
+2026 you would never have seen this screen."
+
+Jury watch-out: Uber's caption should name the debate honestly, e.g. "It changed how cities
+move, and started a worldwide debate about gig work." Tell it through the driver, not the
+founders.
+
+Room 2 — Health
+
+People featured: Katalin Karikó and Drew Weissman (mRNA, Nobel 2023), Uğur
+Şahin and Özlem Türeci (BioNTech founders), Zhang Yongzhen (published the virus
+genome openly in January 2020).
+
+Nuit de l'Info 2026 — Museum of Humanity's Successes — concept brief                              3
+2006 – 2026: what really happened
+COVID-19 and vaccines developed in about a year. Treated with seriousness: millions
+died. Karikó is the "slightly mad scientist" the subject describes: decades on mRNA
+while being refused funding, until it helped save the world.
+
+2026 – 2046: the future success (fiction, told as history)
+The pandemic that never happened. A 2041 timeline: Day 0, wastewater sensors
+detect an unknown virus; Day 2, its genome is shared openly worldwide; Day 5, an
+mRNA vaccine is designed; Day 30, local vaccination is done and the outbreak stays
+contained. Almost nobody ever heard of it. The greatest health success is the one you
+never notice.
+
+Exhibit & interaction
+The empty room: a calendar of an ordinary 2041 and a framed front page that was
+never printed ("WORLD IN LOCKDOWN"). A "what if" slider: "What if detection had
+been 30 days later?" A world map fills up with cases.
+
+ Jury watch-out: Never make COVID a gimmick. The 2026–2046 timeline is fiction built on real
+ precedents; present it that way.
+
+Room 3 — GenAI
+
+People featured: Fei-Fei Li (ImageNet), the thousands of human annotators who
+labelled AI's training data; fictional 2046 characters, clearly labelled.
+
+2006 – 2026: what really happened
+Generative AI arrives and enters everyday life. It was built on human work from the
+start.
+
+2026 – 2046: the future success (fiction, told as history)
+Three parts. (A) The "100% human" label: AI trained on AI text gets worse ("model
+collapse"), so human writing becomes precious. Every text, image and video carries
+its origin (standards like C2PA already exist). Human work carries a label, like
+"organic" for food. A Human Thought Vault stores human writing, modelled on the
+Svalbard Global Seed Vault (opened 2008). Schools still teach writing without AI, the
+way we still teach mental arithmetic. (B) Infrastructure: data-centre heat warms
+homes as a standard; most AI runs on personal devices. (C) The 20-watt brain: the
+human brain runs on about 20 watts; today's large models need data centres using as
+much electricity as small towns. By 2046, AI copies how the brain computes
+(neuromorphic computing) and uses about as much power as a brain.
+
+Exhibit & interaction
+A glowing bulb labelled "20 W: one human genius" beside a power plant labelled
+"2025: one AI model". Understood in two seconds.
+
+ Jury watch-out: Every team will do GenAI; the human-label angle is what makes ours different.
+ Neuromorphic computing is real but early: "it works by 2046" is our fiction. Keep part B short, it is
+ the least exciting.
+
+Nuit de l'Info 2026 — Museum of Humanity's Successes — concept brief                                    4
+Room 4 — Climate: the people behind the Paris Agreement
+
+People featured: Tony de Brum (Marshall Islands foreign minister, main character),
+Christiana Figueres (head of UN Climate Change), Laurence Tubiana (France's climate
+ambassador), Laurent Fabius (COP21 president), the High Ambition Coalition.
+
+2006 – 2026: what really happened
+The Paris Agreement, adopted on 12 December 2015 (in force in 2016). A coalition
+from the richest countries to the most vulnerable Pacific island states broke a
+years-long deadlock. Tony de Brum, minister of a low-lying island nation threatened
+by rising seas, helped convince the world.
+
+2026 – 2046: the future success (fiction, told as history)
+A seat for those not yet born. By 2046, every major negotiation includes an
+official representative of future generations. Real starting point: Wales has had a
+Future Generations Commissioner since its 2015 law. It is a time-travel idea,
+matching the whole museum, and political without taking a side.
+
+Exhibit & interaction
+An empty chair at a negotiating table, labelled "Reserved: the people of 2100". The
+visitor sits in it and votes on a decision as someone from 2100 would.
+
+ Jury watch-out: Show both sides honestly. Figueres has said warming projections fell from 4–6
+ °C before Paris to about 2.6 °C after, short of the target. The US withdrawal from the agreement
+ took effect on 27 January 2026. Suggested caption: "An imperfect agreement that changed the
+ direction of the world, and is still being tested."
+
+Room 5 — Happy accidents
+
+People featured: Jan Koum (WhatsApp), the founders of Instagram, the AlexNet
+researchers, Hanny van Arkel (schoolteacher), the Foldit gamers.
+
+2006 – 2026: what really happened
+Chosen for touching the most people's daily lives. Headline: WhatsApp (2009),
+built only to show a status; users started using statuses to message each other, and
+the founders turned it into a messaging app now used by billions. Gaming graphics
+cards gave us modern AI: AlexNet (2012) was trained on GPUs made for video
+games (links to Room 3). Instagram (2010): a failing check-in app kept only its photo
+feature. Optional light moment: the Foldit gamers who solved a virus protein
+structure in about 10 days (2011), or Hanny van Arkel's discovery on Galaxy Zoo
+(2007).
+
+2026 – 2046: the future success (fiction, told as history)
+Two fictional accidents, clearly labelled: an invention born at 4 a.m. during Nuit de
+l'Info 2031, and an AI translation bug that helps decode an ancient script (Linear A).
+
+Exhibit & interaction
+Before each story is revealed, the visitor guesses: "What do you think this was
+originally made for?"
+
+Nuit de l'Info 2026 — Museum of Humanity's Successes — concept brief                               5
+ Jury watch-out: Tell each story only once: WhatsApp lives here, not in Room 1 (Room 1's
+ communication case is about video calls).
+
+4. The temporary exhibition: "20 years of Nuit
+de l'Info, 2007–2026"
+
+ • Answers the subject's "temporary exhibitions" and uses the 20th-edition hook.
+ • The first edition was in 2007, with 202 students; by 2019 it had more than
+
+    4,000 participants from 110 schools. By 2022, Tunisia was among the host
+    countries, a good detail for a Tunisian team.
+ • Content: a timeline of past editions and their themes. Use only the real themes
+    from the official archives (nuitdelinfo.com); do not invent any.
+ • Temporary by design: a banner reading "Exhibition closes at dawn".
+ • Last panel: the fictional Nuit de l'Info 2031 invention from Room 5.
+
+5. The fading-memory mechanic and
+accessibility
+
+What the visitor feels: each exhibit slowly loses detail (the image blurs, words go
+missing). The visitor senses that they must keep moving and interacting, or the
+museum will vanish before they finish. This is the subject's "time is running out",
+turned into a feeling. One interaction restores a faded exhibit.
+
+The conflict: the subject demands a museum accessible to as many people as
+possible. Blur hurts visually impaired visitors, means nothing to screen readers, and
+time pressure locks out slow readers and people with attention or cognitive
+disabilities. Accessibility guidelines (WCAG 2.2.1, "Timing Adjustable") require that a
+time limit can be turned off, adjusted or extended.
+
+Design rules
+ • The fading is an effect only: nothing is ever really deleted, and the full text stays
+
+    available to screen readers.
+ • A "Memory fading: Normal / Slow / Off" setting at the entrance.
+ • If the system's "reduce motion" setting is on (prefers-reduced-motion), fading is off
+
+    automatically.
+ • No game over. At worst an exhibit becomes faint, and one interaction restores it.
+ • Also: keyboard navigation, good contrast, alt text, and several languages (French,
+
+    Arabic, English).
+
+ Line for the jury: "Our museum is in a hurry, but nobody gets left behind."
+
+6. The exit room: "A letter to 2046"
+
+ • The visitor first picks an action card linked to a room: write without AI for a week;
+    join a citizen-science project; set my phone's limits; learn what the Paris
+    Agreement says.
+
+Nuit de l'Info 2026 — Museum of Humanity's Successes — concept brief                      6
+ • Then writes a short message, with no AI help. It gets a "100% human" stamp and
+    is "stored in the Human Thought Vault" (links to Room 3).
+
+ • They leave with a downloadable "Museum ticket 2026 -> 2046" showing their
+    message.
+
+ • Scope: store messages locally and show a few pre-written examples on the wall. A
+    shared public wall needs a backend and moderation; add it only if time is left.
+
+7. Coherence check against the subject
+
+What the subject asks        How the concept answers it                       Status
+                             Five rooms, each pairing 2006–2026 with          Covered
+Museum of successes,         2026–2046
+2006–2046                    Every exhibit told through people; Karikó, de    Covered
+                             Brum, Foldit gamers, Hanny van Arkel; a
+Human adventures, mad        happy-accidents room                             Covered
+scientists, collectives,     The 2046 human guide, in first-person POV        Covered
+happy accidents              Five rooms; the last infinite scroll, the empty
+                             room, the empty chair                            Covered
+Guided tours                 "20 years of Nuit de l'Info", closes at dawn
+                                                                              Covered
+Themed rooms / unusual       The site is our fading memory of the visit
+collections                                                                   Covered if
+                             Fading settings, reduced motion, screen          built
+Permanent or temporary       readers, keyboard, languages                     Covered
+exhibitions                  Exit room: action cards and a letter to 2046
+                                                                              Covered
+Memories fading, time is     Pandemic stopped, attention regained,
+running out                  efficient AI, future generations represented     Depends on
+                             Warm, wonder-filled tone; 2046 told as           writing
+Open and accessible to all   confident history
+
+Transmit, inspire, guide
+today's students
+
+Humanity grew intelligently
+despite terrible events
+
+Make us dream
+
+8. Facts, corrections and jury risks
+
+Corrections made during our work
+
+ • The first Nuit de l'Info was in 2007, not 2006. 2006–2046 is simply "20 years
+    back, 20 years forward".
+
+ • The Paris Agreement was adopted in 2015; 2016 is when it entered into force.
+ • Humour is not a theme in the subject; "don't forget to have fun" is just a sign-off.
+
+Questions the jury is likely to ask
+
+ • "Why visit your museum instead of reading Wikipedia?" Answer: POV, fading
+    memories, an interaction in every room, and a letter you write yourself.
+
+Nuit de l'Info 2026 — Museum of Humanity's Successes — concept brief                      7
+• "What about climate?" Answer: Room 4.
+• "Isn't Uber controversial?" Answer: yes, and the caption says so; it is one case
+
+  among five.
+• "Is the 2046 content real?" Answer: no, it is fiction built on real precedents, and
+
+  labelled as such.
+• "Is it accessible?" Answer: show the fading setting and a screen-reader run during
+
+  the demo.
+
+Before the night
+
+ • Confirm your team is working on this subject (there are three, two old and one
+    new) and check whether partner challenges ("défis") add their own requirements.
+
+ • Double-check any date or figure you put on screen against a primary source.
+
+9. Build priorities for one night
+
+Priority         What to build
+
+1. Must have     POV shell (entrance -> rooms -> exit), fading mechanic with its settings,
+                 Health and GenAI rooms complete
+
+2. Should have   Exit room "A letter to 2046", Climate room
+
+3. Nice to have  Connected life, Happy accidents, temporary Nuit de l'Info exhibition,
+                 shared message wall
+
+Build every room from one shared template, so adding a room is mostly writing content, not new
+code.
+
+10. Open decisions
+
+• Team size and who builds what (shell, mechanic, content, accessibility, design).
+• Smartphone room: Steve Jobs as the one founder in the museum, or the story told
+
+  only through users (recommended: users).
+• Exact wording of the guide's voice and the room captions.
+• Which real past themes go into the temporary exhibition (from the official
+
+  archives).
+
+Nuit de l'Info 2026 — Museum of Humanity's Successes — concept brief                            8
+Sources
+
+• La Nuit de l'Info 2026 — Sujet (PDF provided by the team).
+• Société Informatique de France, 1024 bulletin no. 15 (2020): history of the Nuit de l'Info (2007
+start, 202 students; 4,000+ participants in 2019). societe-informatique-de-france.fr
+• 1024 bulletin no. 21 (2023): 16th edition, sites including Tunisia. 1024.socinfo.fr
+• Harvard Law School EELP, Paris Climate Agreement tracker: US withdrawal effective 27 Jan 2026.
+eelp.law.harvard.edu
+• Dialogue Earth, "Is 'dynamic' Paris Agreement proving enough": adoption on 12 Dec 2015, roles of
+Tubiana and Figueres. dialogue.earth
+• TIME, on Laurence Tubiana drafting the agreement. time.com
+• Project Syndicate, Laurence Tubiana on the High Ambition Coalition. project-syndicate.org
+• The World (PRX), interview with Christiana Figueres: warming projections before and after Paris.
+theworld.org
+
+Nuit de l'Info 2026 — Museum of Humanity's Successes — concept brief                                9
+

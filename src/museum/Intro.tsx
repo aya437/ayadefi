@@ -55,7 +55,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
     setTimeout(() => {
       useProgress.getState().hear('intro:done')
       onDone()
-      void speak('intro-4')
+      void speak('ext-2')
     }, 600)
   }
 
@@ -69,11 +69,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
     sfx('step')
     if (useSettings.getState().sound) startHeartbeat()
     void (async () => {
-      await speak('intro-1')
+      await speak('ext-1')
       if (!alive) return
-      await speak('intro-2')
+      await speak('desk-1')
       if (!alive) return
-      await speak('intro-3')
+      await speak('hall-1')
       if (alive) finish()
     })()
     return () => {

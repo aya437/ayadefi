@@ -1,4 +1,5 @@
 // The story director: timed lines, the unlock sequence on the map, the Grand Oubli, small doubts.
+// The 3D and the timings are rebuilt in prompts 07 and 11; the order of events is the one of DIRECTION §1.
 import { useEffect } from 'react'
 import { memoryLevel, type Progress, type RoomId, type TrialId } from '../core/progress'
 import { navigate } from '../core/router'
@@ -69,7 +70,7 @@ const LIGHT_ORDER: RoomId[] = ['salle-1', 'passe-1', 'futur-1', 'salle-2', 'pass
 export async function playGrandOubli() {
   const before = useProgress.getState().p
   if (before.finale !== 'none') return
-  // the saved state changes first: a reload in the middle returns to the grey museum with the object
+  // the saved state changes first: a reload in the middle returns to the grey museum with the lamp
   useProgress.getState().grandOubli()
   const reduced = useSettings.getState().reducedEffects
   let lit = LIGHT_ORDER.filter((r) => memoryLevel(before, r) >= 0.7)
@@ -108,17 +109,17 @@ export async function playGrandOubli() {
 // ---------- small doubts and timed lines ----------
 
 /** Mounted once by the museum. */
-export function useStoryDirector(onMap: boolean, room: RoomId | null) {
-  // inactivity on the map: map-2 (once per visit)
+export function useStoryDirector(onMap: boolean) {
+  // inactivity in the hall: hall-idle (once per visit)
   useEffect(() => {
     if (!onMap) return
     const id = setInterval(() => {
       const ui = useUi.getState()
       const p = useProgress.getState().p
       if (!p.level || ui.subtitle || Date.now() - ui.lastActivity < 30000) return
-      if (!sessionStorage.getItem('dc:map-2')) {
-        sessionStorage.setItem('dc:map-2', '1')
-        void speak('map-2')
+      if (!sessionStorage.getItem('dc:hall-idle')) {
+        sessionStorage.setItem('dc:hall-idle', '1')
+        void speak('hall-idle')
       }
     }, 2000)
     return () => clearInterval(id)
@@ -140,16 +141,7 @@ export function useStoryDirector(onMap: boolean, room: RoomId | null) {
     return () => clearTimeout(timer)
   }, [])
 
-  // leaving room 3 with the object: Lune begs, for the first time
-  useEffect(() => {
-    if (room !== 'salle-3') return
-    return () => {
-      const p = useProgress.getState().p
-      if (p.values['salle-3'] === 1 && p.finale === 'none' && !p.heard.includes('s3-6')) void speak('s3-6')
-    }
-  }, [room])
-
-  // in the grey museum, the first move with the object
+  // in the grey museum, the first move: Selma notices the lamp
   useEffect(() => {
     if (!onMap) return
     const p = useProgress.getState().p

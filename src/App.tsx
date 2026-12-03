@@ -33,6 +33,11 @@ export default function App() {
   useEffect(() => {
     if (!webgl && (route.name === 'map' || route.name === 'room')) navigate('/plan', { replace: true })
   }, [route.name])
+  // old addresses of the first story
+  const redirect = route.name === 'redirect' ? route.to : null
+  useEffect(() => {
+    if (redirect) navigate(redirect, { replace: true })
+  }, [redirect])
 
   let page
   switch (route.name) {
@@ -56,6 +61,9 @@ export default function App() {
       break
     case 'dev':
       page = <DevIndex />
+      break
+    case 'redirect':
+      page = null
       break
     default:
       page = <NotFound />

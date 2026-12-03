@@ -3,7 +3,7 @@ import { Portrait, Spotlight, Stage, Visitor, brassMaterial, darkMaterial, round
 
 const photos: [number, number][] = [[-1.6, 2.6], [-0.6, 3.1], [0.5, 2.4], [1.5, 3.0], [-1.1, 1.8], [1.1, 1.7]]
 
-// The 3D set of room 2: a film-noir office. One lamp, two chairs, a wall of photos joined by red thread.
+// The 3D set of room 2: Le Poste de Contrôle (temporary; the lead builds the real set in prompt 06).
 export default function Scene({ ctx }: ProjectProps) {
   const memory = ctx.unlock ? 1 : 0.8
   const thread = useMemo(() => tubeGeometry('red-thread', photos.map(([x, y]) => [x, y, 0.06]), 0.012, 80, 4), [])

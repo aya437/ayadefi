@@ -17,7 +17,7 @@ export default function Project({ ctx }: ProjectProps) {
       answers: [{ question, answer: answer.slice(0, 400), ms: ctx.settings.timer ? Date.now() - startedAt : null, pasted: null }],
     })
     setOut(r)
-    void ctx.say(r.reply, 'Inspecteur Quartier')
+    void ctx.say(r.reply, 'Inspecteur Turing-46')
   }
 
   return (
@@ -32,7 +32,7 @@ export default function Project({ ctx }: ProjectProps) {
       ) : (
         <>
           <p>Soupçon : {out.suspicion} %. {out.reason}</p>
-          <Button variant="primary" onClick={async () => { await ctx.speak('s2-end'); ctx.complete() }}>Terminer l’épreuve</Button>
+          <Button variant="primary" onClick={async () => { await ctx.speak('s2-end'); ctx.complete({ score: out.suspicion, note: 'Tamponné.' }) }}>Recevoir le tampon</Button>
         </>
       )}
     </Panel>

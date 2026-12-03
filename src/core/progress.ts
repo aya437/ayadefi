@@ -7,74 +7,71 @@ export type RoomId = TrialId | MemoryId
 export type Branch = 1 | 2 | 3
 export type Bit = 0 | 1
 export type Level = 'facile' | 'moyen' | 'difficile'
+/** how fast exhibits lose detail (DIRECTION §7) */
+export type Fading = 'normale' | 'lente' | 'arretee'
 export type Finale = 'none' | 'forgotten' | 'restored'
+export type Language = 'fr' | 'en' | 'ar'
 
 export const TRIALS: TrialId[] = ['salle-1', 'salle-2', 'salle-3']
 export const ROOMS: RoomId[] = ['salle-1', 'passe-1', 'futur-1', 'salle-2', 'passe-2', 'futur-2', 'salle-3', 'passe-3', 'futur-3']
+export const MEMORIES: MemoryId[] = ['passe-1', 'futur-1', 'passe-2', 'futur-2', 'passe-3', 'futur-3']
 export const BRANCHES: Branch[] = [1, 2, 3]
+export const LETTER_MAX = 280
+export const NAME_MAX = 40
 
-export interface Decision {
-  caseId: string
-  choice: 'corriger' | 'garder-le-doute'
-  reason: string
-  at: string
+/** The letter to 2046, written in the Vault, kept on the device only. */
+export interface Letter {
+  text: string
+  /** id of the chosen action card, or null */
+  card: string | null
+  name: string
+  /** ISO date of the stamp */
+  date: string
 }
 
 export interface Progress {
-  version: 1
+  version: 2
   values: Record<TrialId, Bit>
-  /** memory of passe-N collected (listened to the end) */
-  collected: Record<Branch, boolean>
-  /** futur-N fully visited */
-  visitedFuture: Record<Branch, boolean>
+  /** memory rooms the visitor walked into (outside the Grand Oubli) */
+  visited: MemoryId[]
   level: Level | null
+  fading: Fading
+  /** « Laissez-passer »: free visit, every door open, the story still works */
+  pass: boolean
   finale: Finale
-  /** the Veilleur came loose from its stand and is in the visitor's hand */
-  objectTaken: boolean
-  /** placed on the pedestal of futur-3 after the Grand Oubli */
-  objectPlaced: boolean
-  /** recall answers given in the finale, one per branch */
+  /** the 20 W lamp, found when the last brick of trial 3 breaks */
+  lampFound: boolean
+  /** the lamp set down in the Vault during the Grand Oubli */
+  lampPlaced: boolean
+  /** one remembered answer per wing during the Grand Oubli */
   recalls: Record<Branch, boolean>
-  /** the visitor's sentence for the last wall (max 140 chars, local only) */
-  wish: string
-  /** memory shards earned in room 1, spent on hints */
-  shards: number
-  /** room 3 decision register */
-  register: Decision[]
-  /** ids of the "Quelque chose cloche" clues marked by the visitor */
-  bugs: string[]
-  /** ids of every voice line already heard (for the notebook and one-time triggers) */
+  letter: Letter | null
+  language: Language
+  /** ids of every voice line already heard (notebook, one-time triggers) */
   heard: string[]
   /** rooms the refus scene already played for (first time is long) */
   refused: RoomId[]
-  /** when the visitor first arrived (engraved on the visitor plaque) */
+  /** when the visitor first arrived (printed on the ticket) */
   arrivedAt: string
-  /** counts visits, the pastry croissant loses one bite per visit */
-  visits: number
-  /** personal route suggested from room 1 answers */
-  route: RoomId[]
 }
 
 export function initialProgress(now = new Date()): Progress {
   return {
-    version: 1,
+    version: 2,
     values: { 'salle-1': 0, 'salle-2': 0, 'salle-3': 0 },
-    collected: { 1: false, 2: false, 3: false },
-    visitedFuture: { 1: false, 2: false, 3: false },
+    visited: [],
     level: null,
+    fading: 'normale',
+    pass: false,
     finale: 'none',
-    objectTaken: false,
-    objectPlaced: false,
+    lampFound: false,
+    lampPlaced: false,
     recalls: { 1: false, 2: false, 3: false },
-    wish: '',
-    shards: 0,
-    register: [],
-    bugs: [],
+    letter: null,
+    language: 'fr',
     heard: [],
     refused: [],
     arrivedAt: now.toISOString(),
-    visits: 1,
-    route: [],
   }
 }
 
@@ -85,10 +82,16 @@ export const futurOf = (b: Branch): MemoryId => `futur-${b}` as MemoryId
 export const kindOf = (id: RoomId): 'trial' | 'passe' | 'futur' =>
   id.startsWith('salle') ? 'trial' : id.startsWith('passe') ? 'passe' : 'futur'
 
-/** Complete a trial: the only way a value goes from 0 to 1. Idempotent. */
+/** Complete a trial: the only way a value goes from 0 to 1. Idempotent. Trial 3 gives the lamp. */
 export function completeTrial(p: Progress, id: TrialId): Progress {
   if (p.values[id] === 1) return p
-  return { ...p, values: { ...p.values, [id]: 1 } }
+  return { ...p, values: { ...p.values, [id]: 1 }, lampFound: p.lampFound || id === 'salle-3' }
+}
+
+/** Walking into a memory room. Ignored during the Grand Oubli (the grey rooms are empty shells). */
+export function visitRoom(p: Progress, id: MemoryId): Progress {
+  if (p.finale === 'forgotten' || p.visited.includes(id)) return p
+  return { ...p, visited: [...p.visited, id] }
 }
 
 /** Values the interface shows. During the Grand Oubli they all look like 0, the real ones are kept. */
@@ -101,18 +104,21 @@ export type DoorState =
   | 'open'
   /** visible shape, dark, the refus scene plays when entered */
   | 'locked'
-  /** futur-N when the trial is done but passe-N not collected: light under the door */
+  /** futur-N when the trial is done but passe-N not visited: light under the door */
   | 'ajar'
   /** during the Grand Oubli: grey empty shell */
   | 'shell'
 
 export interface DoorOptions {
+  /** ?jury=1, or the visitor's « Laissez-passer » */
   jury?: boolean
 }
 
+const freeVisit = (p: Progress, opts: DoorOptions) => !!opts.jury || p.pass
+
 export function doorState(p: Progress, id: RoomId, opts: DoorOptions = {}): DoorState {
   if (p.finale === 'forgotten') return id === 'futur-3' ? 'open' : 'shell'
-  if (opts.jury) return 'open'
+  if (freeVisit(p, opts)) return 'open'
   const b = branchOf(id)
   switch (kindOf(id)) {
     case 'trial':
@@ -122,7 +128,7 @@ export function doorState(p: Progress, id: RoomId, opts: DoorOptions = {}): Door
       return p.values[trialOf(b)] === 1 ? 'open' : 'locked'
     case 'futur':
       if (p.values[trialOf(b)] !== 1) return 'locked'
-      return p.collected[b] ? 'open' : 'ajar'
+      return p.visited.includes(passeOf(b)) ? 'open' : 'ajar'
   }
 }
 
@@ -131,30 +137,43 @@ export const canEnter = (p: Progress, id: RoomId, opts: DoorOptions = {}) => {
   return s === 'open' || s === 'shell'
 }
 
-/** Opening futur-3 for the first time starts the Grand Oubli. */
+/**
+ * Opening futur-3 for the first time starts the Grand Oubli. The visitor's own pass keeps the story;
+ * ?jury=1 skips it so judges can look at every room.
+ */
 export function shouldStartGrandOubli(p: Progress, id: RoomId, opts: DoorOptions = {}): boolean {
   return id === 'futur-3' && p.finale === 'none' && !opts.jury && doorState(p, id) === 'open'
 }
 
+/** Everything is forgotten. Real data is untouched; the lamp is the one thing that stays (found now if it was not). */
 export function startGrandOubli(p: Progress): Progress {
   if (p.finale !== 'none') return p
-  return { ...p, finale: 'forgotten', objectTaken: true }
+  return { ...p, finale: 'forgotten', lampFound: true, lampPlaced: false, recalls: { 1: false, 2: false, 3: false } }
 }
 
-/** The finale starts when the object is placed in futur-3 during the forgotten state. */
-export function placeObject(p: Progress): Progress {
-  if (p.finale !== 'forgotten' || !p.objectTaken) return p
-  return { ...p, objectPlaced: true }
+/** The lamp set down in the Vault: the recalls can start. */
+export function placeLamp(p: Progress): Progress {
+  if (p.finale !== 'forgotten' || !p.lampFound || p.lampPlaced) return p
+  return { ...p, lampPlaced: true }
 }
 
+/** One wing remembered. The three together end the Grand Oubli. */
 export function answerRecall(p: Progress, b: Branch): Progress {
-  if (!p.objectPlaced) return p
+  if (p.finale !== 'forgotten' || p.recalls[b]) return p
   const recalls = { ...p.recalls, [b]: true }
   const done = recalls[1] && recalls[2] && recalls[3]
   return { ...p, recalls, finale: done ? 'restored' : p.finale }
 }
 
-/** 0 to 1: drives the moon. Full only at the finale. */
+/** The letter, trimmed to its limits. Only after the museum is restored. */
+export function writeLetter(p: Progress, l: Omit<Letter, 'date'>, now = new Date()): Progress {
+  if (p.finale !== 'restored') return p
+  const text = l.text.trim().slice(0, LETTER_MAX)
+  if (!text) return p
+  return { ...p, letter: { text, card: l.card, name: l.name.trim().slice(0, NAME_MAX), date: now.toISOString() } }
+}
+
+/** 0 to 1: drives the moon symbol and the chandelier. Full only at dawn. */
 export function moonPhase(p: Progress): number {
   if (p.finale === 'restored') return 1
   if (p.finale === 'forgotten') {
@@ -165,7 +184,7 @@ export function moonPhase(p: Progress): number {
   return 0.08 + 0.25 * (v['salle-1'] + v['salle-2'] + v['salle-3'])
 }
 
-/** 0 = forgotten (grey, dust, cracks), 1 = alive. Feeds the 3D memory uniform of a room. */
+/** 0 = forgotten (grey, dust), 1 = alive. Feeds the 3D memory uniform of a room. */
 export function memoryLevel(p: Progress, id: RoomId, opts: DoorOptions = {}): number {
   if (p.finale === 'restored') return 1
   if (p.finale === 'forgotten') {
@@ -180,15 +199,31 @@ export function memoryLevel(p: Progress, id: RoomId, opts: DoorOptions = {}): nu
 
 // ---------- persistence ----------
 
-export const STORAGE_KEY = 'dernier-croissant:progress:v1'
+export const STORAGE_KEY = 'dernier-croissant:progress:v2'
+/** older saves: removed on load, the visitor restarts cleanly */
+export const OLD_STORAGE_KEYS = ['dernier-croissant:progress:v1']
 
 const isBit = (v: unknown): v is Bit => v === 0 || v === 1
 const isBool = (v: unknown): v is boolean => typeof v === 'boolean'
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
 const branchRecord = (v: unknown) => isObj(v) && [1, 2, 3].every((b) => isBool(v[b]))
+const oneOf = <T extends string>(v: unknown, list: readonly T[]): v is T => typeof v === 'string' && (list as readonly string[]).includes(v)
 
-/** Validates saved data. Returns null if anything is damaged: the caller restarts cleanly. */
+function validLetter(v: unknown): boolean {
+  if (v === null) return true
+  return (
+    isObj(v) &&
+    typeof v.text === 'string' &&
+    v.text.length <= LETTER_MAX &&
+    (v.card === null || typeof v.card === 'string') &&
+    typeof v.name === 'string' &&
+    v.name.length <= NAME_MAX &&
+    typeof v.date === 'string'
+  )
+}
+
+/** Validates saved data. Returns null if anything is damaged or from an older version: the caller restarts cleanly. */
 export function parseProgress(raw: string | null): Progress | null {
   if (!raw) return null
   let d: unknown
@@ -197,28 +232,19 @@ export function parseProgress(raw: string | null): Progress | null {
   } catch {
     return null
   }
-  if (!isObj(d) || d.version !== 1) return null
+  if (!isObj(d) || d.version !== 2) return null
   const v = d.values
   if (!isObj(v) || !TRIALS.every((t) => isBit(v[t]))) return null
-  if (!branchRecord(d.collected) || !branchRecord(d.visitedFuture) || !branchRecord(d.recalls)) return null
-  if (!(d.level === null || d.level === 'facile' || d.level === 'moyen' || d.level === 'difficile')) return null
-  if (!(d.finale === 'none' || d.finale === 'forgotten' || d.finale === 'restored')) return null
-  if (!isBool(d.objectTaken) || !isBool(d.objectPlaced)) return null
-  if (typeof d.wish !== 'string' || d.wish.length > 140) return null
-  if (typeof d.shards !== 'number' || !Number.isFinite(d.shards) || d.shards < 0) return null
-  if (!Array.isArray(d.register)) return null
-  const regOk = d.register.every(
-    (r) =>
-      isObj(r) &&
-      typeof r.caseId === 'string' &&
-      (r.choice === 'corriger' || r.choice === 'garder-le-doute') &&
-      typeof r.reason === 'string' &&
-      typeof r.at === 'string',
-  )
-  if (!regOk) return null
-  if (!isStrArr(d.bugs) || !isStrArr(d.heard) || !isStrArr(d.refused) || !isStrArr(d.route)) return null
-  if (typeof d.arrivedAt !== 'string' || typeof d.visits !== 'number') return null
-  if (!(d.refused as string[]).every((r) => (ROOMS as string[]).includes(r))) return null
-  if (!(d.route as string[]).every((r) => (ROOMS as string[]).includes(r))) return null
+  if (!isStrArr(d.visited) || !d.visited.every((r) => (MEMORIES as string[]).includes(r))) return null
+  if (!(d.level === null || oneOf(d.level, ['facile', 'moyen', 'difficile'] as const))) return null
+  if (!oneOf(d.fading, ['normale', 'lente', 'arretee'] as const)) return null
+  if (!oneOf(d.finale, ['none', 'forgotten', 'restored'] as const)) return null
+  if (!oneOf(d.language, ['fr', 'en', 'ar'] as const)) return null
+  if (!isBool(d.pass) || !isBool(d.lampFound) || !isBool(d.lampPlaced)) return null
+  if (!branchRecord(d.recalls)) return null
+  if (!validLetter(d.letter)) return null
+  if (!isStrArr(d.heard) || !isStrArr(d.refused)) return null
+  if (!d.refused.every((r) => (ROOMS as string[]).includes(r))) return null
+  if (typeof d.arrivedAt !== 'string') return null
   return d as unknown as Progress
 }

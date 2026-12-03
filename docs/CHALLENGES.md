@@ -1,78 +1,39 @@
-# Challenges: required elements and their status
+# Challenges: status of every required element
 
-Checked on the night of 3 December 2026 by playing the site (`npm run dev`) and with `npm run check`.
-✅ done and verified · 🟡 working example, the team room finishes it · ❌ missing
+Rewritten for the new story (prompt 01). ✅ done · 🟡 example only (team or later prompt) · ❌ missing. Checked again in prompt 14.
 
-## National subject 2026: the museum of humanity's successes
+## National subject: « Le musée des réussites de l’Humanité »
 
-| Element | Status | Where |
+| Required | Status | Where |
 |---|---|---|
-| A museum (visits, themed rooms, unusual collections) | ✅ | Map of the mind, grand hall with cases, 9 rooms, glass cases, plaques, audio-guide, guestbook |
-| About humanity's successes, from 2006 to 2046 | ✅ | Real: reCAPTCHA 2007, CRISPR 2012, Ocean Cleanup 2013, black hole 2019, mRNA 2020, ChatGPT 2022; imagined: 2038, 2039, 2046 |
-| Memories of the future fading | ✅ | Whole story; refus scene; Grand Oubli |
-| Open to everyone, accessible | ✅ | `/plan` (no 3D, same game), keyboard, focus, screen-reader announcements, reduced motion and effects, text size 200 %, subtitles for every voice |
-| Make people want to build the future | ✅ | Finale: the dark future is overturned; the visitor writes what they will build, it becomes a star |
+| A museum of humanity's successes, 2006 to 2046 | ✅ | Nine rooms, six memory rooms with sourced « Archives » (2006–2026) and labelled fiction « Souvenir de 2046 » (`src/content/rooms.ts`) |
+| Real people before companies | ✅ | Karikó and Weissman, Zhang Yongzhen, Şahin and Türeci, Fei-Fei Li and 49 000 annotators, Tony de Brum and Selina Leem, Sophie Howe, Hanny van Arkel, the Foldit players |
+| Successes, never cynical | ✅ | Tone rules in DIRECTION §1 and §6 |
+| Sources | ✅ | Each cartel carries its source; `/credits` lists them all |
+| Accessible without 3D | ✅ | `/plan`, same rooms and same ending |
 
-## CGI: All in sur l'expérience utilisateur (room 1)
+## CGI: All in sur l’expérience utilisateur (room 1, Le Salon de la Roulette)
 
-| Element | Status | Where |
+| Required | Status | Where |
 |---|---|---|
-| Directly integrated into the main project | ✅ | `/salle/1`, a room of the museum |
-| Real added value | 🟡 | Calibration of one's own doubt: example plays one card; team builds 5 cards, shards for hints, personal route |
-| At least one casino mechanic | ✅ | Cards, bluff, bets by certainty (example) |
-| Smart AI component | ✅ | `askAI('croupier')`: AI writes bluffs from verified facts only and adapts remarks; truth decided by the game (`api/ai.ts`) |
-| No real money | ✅ | « On ne joue pas d’argent », honest odds on the roulette plaque |
-| Casino bonuses | ✅ | 404 « Rien ne va plus », card-style tickets in the notebook, chip and card sounds in the kit; 🟡 roulette random-visit button (team) |
-| Demo online | 🟡 | Needs the Vercel deploy (README) |
+| Integrated into the main project | ✅ | The roulette is the door of wing 1; its prize opens a memory room |
+| Real value | 🟡 | Example plays the full loop; team builds the real wheel |
+| Casino mechanic, twisted | 🟡 | Hidden year, odds 0 % → 100 % when the clue's action is done |
+| Smart AI | ✅ / 🟡 | `croupier` task: remarks + rephrased clue, never on the hard level, never knows the action (server rule) |
+| No real money | ✅ | Bets are time |
 
-## Deliwrapp & Co: To IA or not to BE (room 2)
+## Deliwrapp & Co: To IA or not to BE (room 2, Le Poste de Contrôle)
 
-| Element | Status | Where |
+| Required | Status | Where |
 |---|---|---|
-| Chatbot integrated in the web app | ✅ | `/salle/2` |
-| 5 to 8 answers, automatic conclusion | 🟡 | Scripted and AI detective support it (`limit`, verdict on the last answer); example asks one question |
-| Suspicious, teasing, respectful tone; leave any time | ✅ / 🟡 | Server prompt and scripted replies; « Retour au plan » always visible; team adds « Quitter l’interrogatoire » |
-| Investigates, contradictions, traps | ✅ | Trap on question 5 (scripted), the AI receives the full transcript |
-| Justified verdict that acknowledges uncertainty | ✅ | `verdict`: kind, %, three reasons, one reason it may be wrong |
-| Answer yourself or make an AI answer | 🟡 | Team: secret choice revealed after the verdict |
-| `s2-end` closes the scene | ✅ | Example plays it before `complete()` |
+| Chatbot integrated, 5 to 8 answers, automatic verdict | ✅ / 🟡 | `inspecteur` task and scripted inspector (8 questions, a contradiction trap); team builds the full room |
+| Suspicious, funny, respectful; leave at any time | ✅ / 🟡 | Persona Inspecteur Turing-46 in `api/ai.ts`; exit always visible |
+| Justifies, admits uncertainty | ✅ | Verdict with percent, three reasons and one doubt |
 
-## BGH: Data Detective (room 3)
+## Capgemini: Casse-site (room 3, L’Atelier de Casse)
 
-| Element | Status | Where |
+| Required | Status | Where |
 |---|---|---|
-| A result already displayed | ✅ | « Oubli 47 » in the top bar from the start (also on `/plan`) |
-| Consult the source data or the rule | ✅ | One click on the badge: rule, every step with its value, 14 days of readings, visits |
-| Replay an inconsistency, compare initial and corrected | ✅ / 🟡 | Pure tested function for missing, inconsistent, duplicate (`core/veilleur.test.ts`); example shows the missing case; team does all three |
-| Accept or keep the anomaly, choice and reason viewable | ✅ | Register in the notebook (« Registre du Veilleur ») and `/plan`, with time |
-| Integrated in the national project | ✅ | The index drives the story: its threshold starts the Grand Oubli |
-
-## CESI Arras: Faire revenir une mascotte d'antan (Lune)
-
-| Element | Status | Where |
-|---|---|---|
-| Original mascot, coherent with the app | ✅ | Lune, a crescent of light; expressions by angle and glow only (`museum/Lune.tsx`) |
-| Reacts in at least 3 situations | ✅ | Arrival, locked room (refus), failed quiz, success, inactivity, the Grand Oubli (lost) |
-| Really useful help | ✅ | « M’y emmener » flies the visitor to the room they need next |
-| Reduce, silence, slider « discrète ↔ bavarde », saved | ✅ | Réglages → Lune (saved in local storage) |
-| Bonus « mode Clippy » | ✅ | Deliberately insistent bubble every 20 s |
-| Keyboard, understandable without sound, reduced motion | ✅ | Real button and menu, text bubbles, animations off with reduced motion |
-
-## Bug dans la matrice
-
-| Element | Status | Where |
-|---|---|---|
-| Discreet, identifiable incoherences, natural in the universe | ✅ | Seven, listed in `docs/BUGS-MATRICE.md` |
-| Clues let the visitor investigate | ✅ | Notebook page « Quelque chose cloche (n/7) » with one hint each |
-| Document: number, description, location, narrative intention | ✅ | `docs/BUGS-MATRICE.md`, linked at the end of the README with a spoiler warning |
-
-## Robustness checks
-
-| Check | Result |
-|---|---|
-| Whole story without any audio file | ✅ subtitles with reading time |
-| Without an AI key | ✅ « mode hors ligne », scripted versions |
-| Reload during the finale | ✅ grey museum with the object (state saved at the start of the Grand Oubli); recalls already given are kept |
-| Damaged saved data | ✅ clean restart (tested in `progress.test.ts`) |
-| Phone (375 × 812) | ✅ map and rooms usable |
-| No WebGL | ✅ redirects to `/plan` |
+| Our own brick breaker | 🟡 | Bricks are the worst of the 2026 web; example breaks them by click, team builds the game |
+| Integrated, hosted | ✅ | The workshop opens wing 3; the last brick gives the lamp of the whole story |
+| We break something | 🟡 | Team |

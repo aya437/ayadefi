@@ -2,7 +2,7 @@
 import { execSync } from 'node:child_process'
 
 const room = process.argv[2]
-const folders = { 'salle-1': 'src/rooms/salle-1-hasard/', 'salle-2': 'src/rooms/salle-2-soupcons/', 'salle-3': 'src/rooms/salle-3-veilleur/' }
+const folders = { 'salle-1': 'src/rooms/salle-1-hasard/', 'salle-2': 'src/rooms/salle-2-soupcons/', 'salle-3': 'src/rooms/salle-3-casse-site/' }
 const folder = folders[room]
 if (!folder) {
   console.error('Usage: npm run check:scope -- salle-1 | salle-2 | salle-3')

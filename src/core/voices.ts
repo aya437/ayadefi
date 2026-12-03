@@ -18,16 +18,14 @@ export const lines: Record<string, VoiceLine> = Object.fromEntries(
 
 export const lineIds = Object.keys(lines)
 
-export type VoiceEffect = 'lune' | 'witness' | 'guide' | 'lost'
+export type VoiceEffect = 'selma' | 'inspecteur' | 'lost'
 
 /** Live Web Audio treatment for a line. Recordings are clean; effects are added here. */
 export function effectOf(id: string): VoiceEffect {
   const l = lines[id]
-  if (!l) return 'lune'
+  if (!l) return 'selma'
   if (id.startsWith('no-') || id === 'oubli-2' || id === 'oubli-3') return 'lost'
-  if (l.voice === 'lune') return 'lune'
-  if (l.voice === 'audioguide') return 'guide'
-  return 'witness'
+  return l.voice === 'inspecteur' ? 'inspecteur' : 'selma'
 }
 
 /** Comfortable reading time when there is no audio. */

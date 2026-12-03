@@ -1,93 +1,127 @@
-// "You are the museum now": place the object, tell Lune what you saw, the reveal, the last wall.
+// The Vault after the Grand Oubli: set the lamp down, remember one thing per wing, the reveal, the letter, dawn.
+// Plain HTML version; the staged scene comes in prompts 09 and 11.
 import { useEffect, useState } from 'react'
-import type { Branch } from '../core/progress'
+import { BRANCHES, LETTER_MAX, NAME_MAX, type Branch } from '../core/progress'
 import { speak, speakAll } from '../core/speak'
 import { useProgress } from '../core/store'
 import { announce } from '../core/ui'
+import { actionCards, RECALL_ROOMS, rooms, type MemoryRoom } from '../content/rooms'
 import { Button, Panel } from '../kit'
 import { BackToMap } from './RoomOverlay'
 
-export const RECALLS: { b: Branch; line: string; question: string; choices: string[]; answer: number; hint: string }[] = [
-  { b: 1, line: 'fin-q1', question: 'Il y avait une femme, et une photocopieuse. Comment s’appelait-elle ?', choices: ['Katalin Karikó', 'Marie Curie', 'Ada Lovelace'], answer: 0, hint: 'Le Veilleur se réchauffe vers la première branche : l’ARN messager, un prix Nobel en 2023.' },
-  { b: 2, line: 'fin-q2', question: 'Des millions de gens lisaient des mots tordus. Qu’est-ce qu’ils sauvaient ?', choices: ['De vieux livres', 'Des mots de passe', 'Des langues anciennes gravées dans la pierre'], answer: 0, hint: 'Le Veilleur luit doucement : des pages jaunies que les ordinateurs n’arrivaient pas à lire.' },
-  { b: 3, line: 'fin-q3', question: 'Et un jour, un écran a répondu. Qui était-ce ?', choices: ['Une machine qui parlait, ChatGPT, en 2022', 'Un humain caché derrière l’écran', 'Personne, l’écran était vide'], answer: 0, hint: 'Le Veilleur tremble : le 30 novembre 2022, quelqu’un a écrit bonjour.' },
-]
+const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+/** Free words count when they hold one of the accepted ideas. */
+export function remembers(text: string, ideas: string[]) {
+  const t = plain(text)
+  return t.trim().length > 0 && ideas.some((i) => t.includes(plain(i)))
+}
+
+const recallOf = (b: Branch) => (rooms[RECALL_ROOMS[b]] as MemoryRoom).recall!
+const LINES: Record<Branch, string> = { 1: 'fin-q1', 2: 'fin-q2', 3: 'fin-q3' }
 
 export function Finale() {
   const p = useProgress((s) => s.p)
+  const next = BRANCHES.find((b) => !p.recalls[b])
   const [hint, setHint] = useState<string | null>(null)
-  const [wish, setWish] = useState(p.wish)
-  const [stage, setStage] = useState<'place' | 'recall' | 'reveal' | 'wall' | 'done'>(
-    p.finale === 'restored' ? (p.wish ? 'done' : 'wall') : p.objectPlaced ? 'recall' : 'place',
+  const [words, setWords] = useState('')
+  const [card, setCard] = useState<string | null>(p.letter?.card ?? null)
+  const [text, setText] = useState(p.letter?.text ?? '')
+  const [name, setName] = useState(p.letter?.name ?? '')
+  const [stage, setStage] = useState<'place' | 'recall' | 'reveal' | 'letter' | 'done'>(
+    p.finale === 'restored' ? (p.letter ? 'done' : 'letter') : p.lampPlaced ? 'recall' : 'place',
   )
-  const next = RECALLS.find((r) => !p.recalls[r.b])
 
   useEffect(() => {
-    if (stage === 'place') void speak('oubli-6')
-  }, [stage])
-  useEffect(() => {
-    if (stage === 'recall' && next) void speak(next.line)
+    if (stage === 'recall' && next) void speak(LINES[next])
   }, [stage, next])
 
   const place = async () => {
-    useProgress.getState().place()
-    await speakAll(['fin-1', 'fin-2'])
+    useProgress.getState().placeLamp()
+    await speak('fin-1')
     setStage('recall')
   }
-  const answer = async (i: number) => {
+  const answer = async (ok: boolean) => {
     if (!next) return
-    if (i !== next.answer) return setHint(next.hint)
+    if (!ok) {
+      setHint(recallOf(next).hint)
+      void speak('fin-hint')
+      return
+    }
     setHint(null)
-    useProgress.getState().recall(next.b)
-    announce('La branche revient à la vie.')
-    await speak('fin-3')
+    setWords('')
+    useProgress.getState().recall(next)
+    announce(`${rooms[RECALL_ROOMS[next]].wing} se rallume.`)
+    await speak('fin-yes')
     if (useProgress.getState().p.finale === 'restored') {
       setStage('reveal')
-      await speakAll(['fin-4', 'fin-5', 'fin-6', 'fin-7', 'fin-8', 'fin-9', 'fin-10', 'fin-11'])
-      setStage('wall')
+      await speakAll(['fin-face', 'lamp-1', 'lamp-2', 'letter'])
+      setStage('letter')
     }
   }
-  const write = async () => {
-    useProgress.getState().setWish(wish.trim())
+  const send = async () => {
+    useProgress.getState().writeLetter({ text, card, name })
     setStage('done')
-    await speak('fin-12')
+    await speakAll(['stamp', 'dawn', 'last'])
   }
 
+  const r = next ? recallOf(next) : null
   return (
     <div className="room-overlay">
       <BackToMap />
       {stage === 'place' && (
         <Panel title="Un socle vide" className="memory-panel">
-          <p>Le Veilleur, dans votre main, brille et tire vers le socle.</p>
-          <Button variant="primary" onClick={() => void place()}>Poser le Veilleur sur le socle</Button>
+          <p>Dans votre poche, l’ampoule est la seule chose qui brille encore. Le socle a sa forme exacte.</p>
+          <Button variant="primary" onClick={() => void place()}>Poser l’ampoule sur le socle</Button>
         </Panel>
       )}
-      {stage === 'recall' && next && (
+      {stage === 'recall' && r && next && (
         <Panel title="Racontez-moi" className="memory-panel">
-          <p>{next.question}</p>
+          <p>{r.question}</p>
+          <form onSubmit={(e) => { e.preventDefault(); void answer(remembers(words, r.ideas)) }}>
+            <label htmlFor="recall-words">Avec vos mots</label>
+            <input id="recall-words" value={words} maxLength={140} autoComplete="off" onChange={(e) => setWords(e.target.value)} />
+            <Button type="submit" disabled={!words.trim()}>Dire</Button>
+          </form>
+          <p>Ou choisissez :</p>
           <div className="quiz__choices">
-            {next.choices.map((c, i) => <Button key={c} onClick={() => void answer(i)}>{c}</Button>)}
+            {r.choices.map((c, i) => <Button key={c} onClick={() => void answer(i === r.answer)}>{c}</Button>)}
           </div>
           {hint && <p className="quiz__hint" role="status">{hint}</p>}
         </Panel>
       )}
       {stage === 'reveal' && (
-        <Panel title="Ce musée n’est pas dans votre tête" className="memory-panel">
-          <p>Écoutez Lune.</p>
+        <Panel title="Vingt watts" className="memory-panel">
+          <p>Un cerveau humain consomme environ vingt watts. La lumière de ce musée, c’était vous, qui vous souveniez.</p>
         </Panel>
       )}
-      {(stage === 'wall' || stage === 'done') && (
-        <Panel title="Le dernier mur" className="memory-panel">
-          {stage === 'wall' ? (
-            <form onSubmit={(e) => { e.preventDefault(); if (wish.trim()) void write() }}>
-              <label htmlFor="wish">Qu’est-ce que tu vas construire avant 2046 ? (140 caractères, reste sur ton appareil)</label>
-              <textarea id="wish" maxLength={140} rows={3} value={wish} onChange={(e) => setWish(e.target.value)} />
-              <p className="counter" aria-live="polite">{wish.length} / 140</p>
-              <Button variant="primary" type="submit" disabled={!wish.trim()}>L’écrire sur le mur</Button>
-            </form>
-          ) : (
-            <p className="wish">« {p.wish} »</p>
-          )}
+      {stage === 'letter' && (
+        <Panel title="Une lettre à 2046" className="memory-panel">
+          <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) void send() }}>
+            <fieldset>
+              <legend>Une promesse, si vous voulez</legend>
+              {actionCards().map((a) => (
+                <label key={a.id} className="switch">
+                  <input type="radio" name="card" checked={card === a.id} onChange={() => setCard(a.id)} />
+                  <span><strong>{a.title}.</strong> {a.text}</span>
+                </label>
+              ))}
+            </fieldset>
+            <label htmlFor="letter">Écrivez sans aide. Votre lettre reste sur cet appareil.</label>
+            <textarea id="letter" maxLength={LETTER_MAX} rows={5} value={text} onChange={(e) => setText(e.target.value)} />
+            <p className="counter" aria-live="polite">{text.length} / {LETTER_MAX}</p>
+            <label htmlFor="letter-name">Signature (facultatif)</label>
+            <input id="letter-name" maxLength={NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+            <Button variant="primary" type="submit" disabled={!text.trim()}>Glisser la lettre dans le tiroir</Button>
+          </form>
+        </Panel>
+      )}
+      {stage === 'done' && p.letter && (
+        <Panel title="100 % humain" className="memory-panel">
+          <p className="wish">« {p.letter.text} »</p>
+          {p.letter.name && <p>{p.letter.name}</p>}
+          <p>Tamponné le {new Date(p.letter.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Ouverture prévue en 2046.</p>
+          <p>À dans vingt ans.</p>
         </Panel>
       )}
     </div>

@@ -16,5 +16,5 @@ export { VanillaProject, type VanillaMount } from './VanillaProject'
 export { glitch, playGlitch, forgetText } from './glitch'
 export { useMemoryLevel, useSound, useInterval } from './hooks'
 // the room contract
-export { useRoom, type RoomContext, type RoomConfig, type ProjectProps, type TrialRoomModule } from '../core/roomContext'
+export { useRoom, type RoomContext, type RoomConfig, type RoomStage, type TrialResult, type ProjectProps, type TrialRoomModule } from '../core/roomContext'
 export type { RoomQuiz, QuizQuestion } from '../core/quiz'

@@ -64,7 +64,7 @@ export function archPanelGeometry(w: number, h: number) {
   return geo(`archpanel:${w}:${h}`, () => new THREE.ShapeGeometry(archPath(new THREE.Shape(), w, h), 24))
 }
 
-/** Thin waning crescent, drawn once: the moon, Lune, the Veilleur, the trial room lights (3D and SVG). */
+/** Thin waning crescent, drawn once: the moon, the lamp filament, the trial room lights (3D and SVG). */
 export function crescentShape(phase = 0.25) {
   const pts = crescentPoints(phase)
   const s = new THREE.Shape()

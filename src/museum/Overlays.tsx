@@ -1,13 +1,13 @@
 // Interface layers of the museum: map card, search, minimap, refus, onboarding, notebook, settings.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { doorState, moonPhase, ROOMS, type Level, type RoomId } from '../core/progress'
+import { doorState, moonPhase, ROOMS, type Fading, type Level, type RoomId, type TrialId } from '../core/progress'
 import { navigate } from '../core/router'
 import { speak } from '../core/speak'
 import { useProgress, useSettings } from '../core/store'
 import { useUi } from '../core/ui'
 import { lines } from '../core/voices'
 import { startHeartbeat, stopAll } from '../core/audio'
-import { hallCases, rooms } from '../content/rooms'
+import { expo, rooms } from '../content/rooms'
 import { Anchored, Button, Label, MemoryText, MoonProgress, Panel, Ticket, branchAccent, colors } from '../kit'
 import { flyTo, nudge, useCam } from './CameraRig'
 import { DOME, MAP_HOME, roomPosition } from './layout'
@@ -15,10 +15,7 @@ import { enterRoom } from './navigation'
 import { stateLabel } from './MapScene'
 import { useMapUi } from './mapUi'
 import { Intro } from './Intro'
-import { luneSays } from './Lune'
-import { VeilleurBadge } from './StoryOverlays'
 import { useStory } from './story'
-import { bugs } from '../content/bugs'
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -31,9 +28,9 @@ export function MapCard() {
   if (sel === 'hall')
     return (
       <Panel title="Le grand hall" className="map-card" onClose={() => useMapUi.getState().select(null)} labelledBy="card-title">
-        <p>Le cœur de la mémoire. Chaque souvenir sauvé lui rend un peu de lumière.</p>
+        <p>La salle des Pas perdus. Le bureau de Selma, trois grandes portes, et l’exposition « 20 ans de Nuit de l’Info », jusqu’à l’aube.</p>
         <ul className="map-card__cases">
-          {hallCases.map((c) => (
+          {expo.map((c) => (
             <li key={c.id}>
               <strong>{c.title}</strong> <Label>{c.year}</Label>
               <br />
@@ -49,13 +46,13 @@ export function MapCard() {
   return (
     <Panel title={r.title} className="map-card" onClose={() => useMapUi.getState().select(null)} labelledBy="card-title">
       <p className="map-card__meta">
-        {r.label && <Label tone={r.label === 'Réel' ? 'brass' : 'accent'}>{r.label}</Label>} {r.year && <Label>{r.year}</Label>}{' '}
-        <span style={{ color: branchAccent[r.branch] }}>Branche {r.branch}</span> · {stateLabel(state)}
+        {r.year && <Label>{r.year}</Label>}{' '}
+        <span style={{ color: branchAccent[r.branch] }}>{r.wing}</span> · {stateLabel(state)}
       </p>
       <p>{state === 'locked' || state === 'ajar' ? r.fragment || r.subtitle : r.subtitle}</p>
       {trialFor && (state === 'locked' || state === 'ajar') && (
         <p className="map-card__hint">
-          {state === 'ajar' ? `Écoutez d’abord le souvenir d’avant 2026 de cette branche.` : `${trialFor.title} pourrait réveiller ce souvenir.`}
+          {state === 'ajar' ? `Visitez d’abord ${rooms[`passe-${r.branch}` as RoomId].title}.` : `${trialFor.title} pourrait réveiller ce souvenir.`}
         </p>
       )}
       <div className="map-card__actions">
@@ -140,6 +137,7 @@ export function Refus() {
   if (!refus) return null
   const r = rooms[refus.room]
   const trial = r.kind !== 'trial' ? rooms[`salle-${r.branch}` as RoomId] : null
+  const trialDone = useProgress.getState().p.values[`salle-${r.branch}` as TrialId] === 1
   return (
     <div className="refus" role="alert" aria-label={`${r.title} est encore dans l’oubli.`}>
       <div className="refus__points" aria-hidden="true">
@@ -149,12 +147,12 @@ export function Refus() {
       </div>
       <p className="refus__line" aria-hidden="true">{pct ? `Souvenir retrouvé à ${pct} %...` : 'Souvenir perdu.'}</p>
       <p className="refus__fragment"><MemoryText text={r.fragment || r.subtitle} /></p>
-      {trial && <p className="refus__hint">{trial.title} pourrait réveiller ce souvenir.</p>}
+      {trial && <p className="refus__hint">{trialDone ? `Visitez d’abord ${rooms[`passe-${r.branch}` as RoomId].title}.` : `${trial.title} pourrait réveiller ce souvenir.`}</p>}
     </div>
   )
 }
 
-/** Safety warning, then the level choice with Lune's first words. */
+/** Safety warning, then the three tickets on Selma's desk. Replaced by the paper desk in prompt 05. */
 export function Onboarding() {
   const warned = useSettings((s) => s.warned)
   const level = useProgress((s) => s.p.level)
@@ -164,7 +162,7 @@ export function Onboarding() {
   useEffect(() => ref.current?.querySelector<HTMLElement>('button')?.focus(), [warned, level, introDone])
   useEffect(() => {
     if (warned && introDone && !level) {
-      const t = setTimeout(() => void speak('intro-5'), 2600)
+      const t = setTimeout(() => void speak('desk-2'), 2600)
       return () => clearTimeout(t)
     }
   }, [warned, introDone, level])
@@ -194,16 +192,21 @@ export function Onboarding() {
     )
   const choose = (l: Level) => {
     useProgress.getState().setLevel(l)
-    setTimeout(() => void speak('map-1').then(() => luneSays('arrival')), 400)
+    setTimeout(() => void speak('desk-3'), 400)
+  }
+  const pass = () => {
+    useProgress.getState().setLevel('facile')
+    useProgress.getState().takePass()
+    setTimeout(() => void speak('desk-pass'), 400)
   }
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="level-title" ref={ref}>
-      <Panel className="onboard" title="Quelle nuit voulez-vous ?" labelledBy="level-title">
+      <Panel className="onboard" title="Trois tickets" labelledBy="level-title">
         <div className="levels">
           {([
-            ['facile', 'Une nuit douce', 'Épreuves indulgentes. Lune vous aide tôt. 3 questions, essais libres.'],
-            ['moyen', 'Une vraie nuit', 'Épreuves normales. Un indice sur demande. 4 questions, une erreur permise.'],
-            ['difficile', 'Une nuit blanche', 'Épreuves exigeantes. Aucun indice. 5 questions, sans erreur, minuteur possible.'],
+            ['facile', 'Une nuit douce', 'Les épreuves vous aident tôt. Le croupier souffle, l’inspecteur est patient.'],
+            ['moyen', 'Une vraie nuit', 'Les indices deviennent plus clairs à chaque essai raté.'],
+            ['difficile', 'Une nuit blanche', 'Aucun indice. Personne ne vous aide.'],
           ] as const).map(([l, title, text]) => (
             <button key={l} type="button" className="level-ticket" onClick={() => choose(l)}>
               <span className="level-ticket__title">{title}</span>
@@ -211,7 +214,8 @@ export function Onboarding() {
             </button>
           ))}
         </div>
-        <p className="onboard__note">Vous pourrez baisser la difficulté à tout moment, sans rien perdre.</p>
+        <p className="onboard__note">Vous pourrez changer de ticket à tout moment, sans rien perdre.</p>
+        <Button variant="quiet" onClick={pass}>Prendre un laissez-passer : toutes les portes ouvertes, sans épreuve</Button>
       </Panel>
     </div>
   )
@@ -220,58 +224,25 @@ export function Onboarding() {
 export function Carnet() {
   const open = useUi((s) => s.panel === 'carnet')
   const heard = useProgress((s) => s.p.heard)
-  const register = useProgress((s) => s.p.register)
-  const found = useProgress((s) => s.p.bugs)
   const oubli = useStory((s) => s.oubli)
-  const [tab, setTab] = useState<'lignes' | 'cloche' | 'registre'>('lignes')
   if (!open) return null
-  // during the Grand Oubli the notebook empties; the register of doubts is the last to go
+  // during the Grand Oubli the notebook empties with the museum
   const shownLines = oubli ? heard.slice(0, Math.max(0, heard.length - (9 - oubli.lit.length) * 6)) : heard
+  const said = shownLines.filter((id) => lines[id])
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="carnet-title">
       <Panel title="Carnet" className="carnet" onClose={() => useUi.getState().set({ panel: null })} labelledBy="carnet-title">
-        <div className="tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'lignes'} onClick={() => setTab('lignes')}>Entendu</button>
-          <button type="button" role="tab" aria-selected={tab === 'cloche'} onClick={() => setTab('cloche')}>Quelque chose cloche ({found.length}/7)</button>
-          <button type="button" role="tab" aria-selected={tab === 'registre'} onClick={() => setTab('registre')}>Registre du Veilleur</button>
-        </div>
-        {tab === 'lignes' && (
-          <>
-            {shownLines.filter((id) => lines[id]).length === 0 && <p>Rien encore.</p>}
-            <ol className="carnet__lines">
-              {shownLines.filter((id) => lines[id]).map((id) => (
-                <li key={id}>
-                  <Ticket>
-                    <button type="button" className="carnet__replay" onClick={() => void speak(id)} aria-label={`Réécouter : ${lines[id].text}`}>Réécouter</button>
-                    <span className="carnet__text">{lines[id].text}</span>
-                  </Ticket>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
-        {tab === 'cloche' && (
-          <>
-            <p>Sept détails de ce musée ne collent pas. Cochez ceux que vous avez remarqués. Lune ne vous dira pas pourquoi. Pas encore.</p>
-            <ul className="bugs">
-              {bugs.map((b) => {
-                const ok = found.includes(b.id)
-                return (
-                  <li key={b.id} className={ok ? 'is-found' : ''}>
-                    <label className="switch">
-                      <input type="checkbox" checked={ok} onChange={() => useProgress.getState().toggleBug(b.id)} />
-                      <strong>{b.title}</strong>
-                    </label>
-                    <p>{ok ? b.found : `Indice : ${b.hint}`}</p>
-                  </li>
-                )
-              })}
-            </ul>
-          </>
-        )}
-        {tab === 'registre' && (register.length === 0 ? <p>Aucune décision pour l’instant.</p> : (
-          <ul>{register.map((d, i) => <li key={i}>{new Date(d.at).toLocaleTimeString('fr-FR')} · {d.caseId} · {d.choice === 'corriger' ? 'correction acceptée' : 'doute gardé'} : « {d.reason} »</li>)}</ul>
-        ))}
+        {said.length === 0 && <p>Rien encore.</p>}
+        <ol className="carnet__lines">
+          {said.map((id) => (
+            <li key={id}>
+              <Ticket>
+                <button type="button" className="carnet__replay" onClick={() => void speak(id)} aria-label={`Réécouter : ${lines[id].text}`}>Réécouter</button>
+                <span className="carnet__text">{lines[id].text}</span>
+              </Ticket>
+            </li>
+          ))}
+        </ol>
       </Panel>
     </div>
   )
@@ -281,6 +252,8 @@ export function SettingsPanel() {
   const open = useUi((s) => s.panel === 'settings')
   const s = useSettings()
   const level = useProgress((x) => x.p.level)
+  const fading = useProgress((x) => x.p.fading)
+  const pass = useProgress((x) => x.p.pass)
   if (!open) return null
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -308,21 +281,20 @@ export function SettingsPanel() {
             </select>
           </label>
         )}
-        <h3>Lune</h3>
-        <label className="switch"><input type="checkbox" checked={s.mascot.reduced} onChange={(e) => s.setMascot({ reduced: e.target.checked })} /> Réduire Lune</label>
-        <label className="switch"><input type="checkbox" checked={s.mascot.silent} onChange={(e) => s.setMascot({ silent: e.target.checked })} /> Faire taire Lune</label>
-        <label className="field">Discrète ↔ bavarde
-          <input type="range" min={0} max={1} step={0.25} value={s.mascot.chatter} onChange={(e) => s.setMascot({ chatter: Number(e.target.value) })} />
+        <label className="field">Effacement des souvenirs
+          <select value={fading} onChange={(e) => { const f = e.target.value as Fading; useProgress.getState().setFading(f); void speak(`lvl-${f}`) }}>
+            <option value="normale">Normale</option><option value="lente">Lente</option><option value="arretee">Arrêtée</option>
+          </select>
         </label>
-        <label className="switch"><input type="checkbox" checked={s.mascot.clippy} onChange={(e) => s.setMascot({ clippy: e.target.checked })} /> Mode Clippy (volontairement insistant)</label>
         <h3>Progression</h3>
+        {!pass && <Button onClick={() => { useProgress.getState().takePass(); void speak('desk-pass') }}>Prendre un laissez-passer</Button>}
         <Button onClick={() => { if (confirm('Recommencer depuis le début ? Toute la progression sera effacée.')) { useProgress.getState().restart(); navigate('/') } }}>Recommencer</Button>
       </Panel>
     </div>
   )
 }
 
-/** Top bar: moon progress, notebook, settings. These never glitch. */
+/** Top bar: moon, notebook, settings. These never glitch. Replaced by the ticket and the audio guide in prompt 05. */
 export function TopBar() {
   const real = useProgress((s) => moonPhase(s.p))
   const oubli = useStory((s) => s.oubli)
@@ -331,7 +303,6 @@ export function TopBar() {
   return (
     <div className="topbar no-glitch">
       <MoonProgress phase={phase} label={`La lune est pleine à ${Math.round(phase * 100)} %`} />
-      <VeilleurBadge />
       {offline && <span className="offline-label">mode hors ligne</span>}
       <Button variant="quiet" onClick={() => useUi.getState().set({ panel: 'carnet' })}>Carnet</Button>
       <Button variant="quiet" onClick={() => useUi.getState().set({ panel: 'settings' })}>Réglages</Button>

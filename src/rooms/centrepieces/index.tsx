@@ -1,7 +1,5 @@
-// The one unique 3D object of each memory room. The branch object travels, transformed:
-// branch 1 a token -> a photocopied sheet -> a name drawn from a glass bowl;
-// branch 2 a twisted word -> words from old books -> a saved word;
-// branch 3 the Veilleur -> a screen that answers -> an empty stand.
+// Placeholder centrepieces of the memory rooms, kept only so every room renders while the real
+// sets are built (prompts 08 to 10 replace this file room by room).
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type ComponentType } from 'react'
 import * as THREE from 'three'
@@ -55,7 +53,7 @@ function BolDeVerre({ memory }: P) {
 
 function MotsTordus({ memory }: P) {
   const group = useRef<THREE.Group>(null)
-  const words = ['morning', 'upon', 'overlooks', 'inquiry', 'lantern', 'vessel']
+  const words = ['suivant', 'encore', 'nouveau', 'défiler', 'vu', 'plus']
   const mats = useMemo(
     () => words.map((w) => new THREE.MeshBasicMaterial({ map: textTexture({ title: w, width: 256, height: 96, color: '#e6e4df' }), transparent: true, side: THREE.DoubleSide })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,7 +103,7 @@ function Ecran({ memory }: P) {
   useFrame(({ clock }) => {
     if (cursor.current) cursor.current.visible = Math.floor(clock.elapsedTime * 2) % 2 === 0
   })
-  const tex = useMemo(() => textTexture({ title: 'bonjour', text: '', width: 512, height: 300, color: '#cfe6ff', background: '#0a1426' }), [])
+  const tex = useMemo(() => textTexture({ title: '20 W', text: '', width: 512, height: 300, color: '#cfe6ff', background: '#0a1426' }), [])
   return (
     <group>
       <Pedestal memory={memory} height={0.9} />
@@ -135,10 +133,10 @@ function SocleVide({ memory }: P) {
 }
 
 export const centrepieces: Record<MemoryId, ComponentType<P>> = {
-  'passe-1': Photocopieuse,
-  'futur-1': BolDeVerre,
-  'passe-2': MotsTordus,
-  'futur-2': MotSauve,
-  'passe-3': Ecran,
-  'futur-3': SocleVide,
+  'passe-1': BolDeVerre,
+  'futur-1': MotsTordus,
+  'passe-2': Photocopieuse,
+  'futur-2': Ecran,
+  'passe-3': SocleVide,
+  'futur-3': MotSauve,
 }
