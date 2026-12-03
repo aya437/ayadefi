@@ -13,6 +13,7 @@ import { MemoryOverlay } from '../museum/RoomOverlay'
 import { stateLabel } from '../museum/MapScene'
 import { Carnet, Onboarding, SettingsPanel, TopBar } from '../museum/Overlays'
 import { storyIndex } from '../core/veilleur'
+import { HandItem, VeilleurProof } from '../museum/StoryOverlays'
 
 function TrialPlain({ id }: { id: TrialId }) {
   const ctx = useRoomContext(id)
@@ -71,6 +72,8 @@ export function PlanPage() {
       ))}
       <footer><a href="/credits" onClick={(e) => { e.preventDefault(); navigate('/credits') }}>Crédits et sources</a></footer>
       <Dialogue />
+      <HandItem />
+      <VeilleurProof />
       <Quiz />
       <Carnet />
       <SettingsPanel />

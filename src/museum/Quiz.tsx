@@ -8,6 +8,7 @@ import { sfx } from '../core/audio'
 import { Button, Timer } from '../kit'
 import { loadTrial } from './RoomScene'
 import { playUnlock } from './unlock'
+import { luneSays } from './Lune'
 
 export function Quiz() {
   const room = useUi((s) => s.quizFor)
@@ -53,7 +54,10 @@ export function Quiz() {
       close()
       void playUnlock(room)
     }
-    if (next.status === 'failed') void speak('quiz-2')
+    if (next.status === 'failed') {
+      void speak('quiz-2')
+      luneSays('failed')
+    }
   }
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="quiz-q">

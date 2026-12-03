@@ -135,7 +135,7 @@ export function MemoryOverlay({ id }: { id: MemoryId }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
-  if (finale === 'forgotten' && id === 'futur-3') return <Finale />
+  if (finale !== 'none' && id === 'futur-3') return <Finale />
   if (finale === 'forgotten')
     return (
       <div className="room-overlay">

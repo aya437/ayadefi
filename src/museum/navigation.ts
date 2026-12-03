@@ -8,15 +8,15 @@ import { rooms } from '../content/rooms'
 import { timing } from '../kit/tokens'
 import { playGlitch } from '../kit/glitch'
 import { sfx } from '../core/audio'
+import { playGrandOubli } from './story'
+import { luneSays } from './Lune'
 
 export function enterRoom(id: RoomId) {
   const { p, jury } = useProgress.getState()
   const state = doorState(p, id, { jury })
   if (state === 'locked' || state === 'ajar') return void refuse(id)
   if (shouldStartGrandOubli(p, id, { jury })) {
-    // the full 25 s sequence lives in GrandOubli.tsx; it starts from this state change
-    useProgress.getState().grandOubli()
-    return void navigate('/')
+    return void playGrandOubli()
   }
   sfx('door')
   navigate(roomPath(id))
@@ -41,5 +41,6 @@ export async function refuse(id: RoomId) {
   useProgress.getState().markRefused(id)
   if (location.pathname !== '/') navigate('/', { replace: true })
   refusing = false
+  luneSays('refused', id)
   await speak('no-out')
 }

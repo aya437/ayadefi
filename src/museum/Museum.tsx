@@ -15,6 +15,9 @@ import { Quiz } from './Quiz'
 import { MemoryRoom3D, TrialRoom3D, useTrialModule } from './RoomScene'
 import { MemoryOverlay, TrialOverlay } from './RoomOverlay'
 import { refuse } from './navigation'
+import { LuneMascot } from './Lune'
+import { ForgottenWelcome, HandItem, OubliOverlay, SkipSequence, VeilleurProof } from './StoryOverlays'
+import { useStoryDirector } from './story'
 import { DevToolbar } from '../pages/DevToolbar'
 
 export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boolean }) {
@@ -48,6 +51,7 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
   }, [])
 
   const shown = allowed ? room : null
+  useStoryDirector(!shown && !dev, shown)
   const trialId = (shown && kindOf(shown) === 'trial' ? shown : 'salle-1') as TrialId
   const isTrial = !!shown && kindOf(shown) === 'trial'
   const ctx = useRoomContext(trialId, { dev })
@@ -71,7 +75,13 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
             </>
           )}
           <TopBar />
+          <HandItem />
+          {!dev && <LuneMascot />}
           <Dialogue />
+          <SkipSequence />
+          <OubliOverlay />
+          <ForgottenWelcome />
+          <VeilleurProof />
           <Refus />
           <Quiz />
           <Carnet />

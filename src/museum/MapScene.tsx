@@ -6,7 +6,7 @@ import { doorState, moonPhase, ROOMS, type Branch, type RoomId } from '../core/p
 import { useProgress } from '../core/store'
 import { rooms } from '../content/rooms'
 import { Crescent, Door, Instanced, NeuronVault, amberMaterial, branchAccent, colors, glassMaterial, latheGeometry, pearlMaterial, taperedTubeGeometry, tubeGeometry } from '../kit'
-import { useMemoryLevel } from '../kit/hooks'
+import { useRoomMemory, useStory } from './story'
 import { CameraRig, setView, useCam } from './CameraRig'
 import { DOME, MAP_HOME, POD_RADIUS, branchPath, roomFacing, roomPosition } from './layout'
 import { enterRoom } from './navigation'
@@ -19,7 +19,7 @@ const AXON_R = 1.25
 function Axon({ b }: { b: Branch }) {
   const pts = useMemo(() => branchPath(b), [b])
   const tube = tubeGeometry(`axon:${b}`, pts, AXON_R, 160, 20)
-  const memory = useMemoryLevel(`salle-${b}` as RoomId)
+  const memory = useRoomMemory(`salle-${b}` as RoomId)
   const { rings, floor, plinths } = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)))
     const rings = Array.from({ length: 11 }, (_, i) => {
@@ -89,7 +89,7 @@ function Dendrites({ memory }: { memory: number }) {
 function Pod({ id }: { id: RoomId }) {
   const jury = useProgress((s) => s.jury)
   const state = useProgress((s) => doorState(s.p, id, { jury }))
-  const memory = useMemoryLevel(id)
+  const memory = useRoomMemory(id)
   const pos = roomPosition(id)
   const facing = roomFacing(id)
   const room = rooms[id]
@@ -110,7 +110,8 @@ function Pod({ id }: { id: RoomId }) {
 /** The grand hall seen from outside: dome, spire, dendrites, the great door, the heart of memory inside. */
 function Hall() {
   const finale = useProgress((s) => s.p.finale)
-  const memory = finale === 'forgotten' ? 0.08 : 1
+  const oubli = useStory((s) => s.oubli)
+  const memory = oubli ? Math.max(0.08, oubli.lit.length / 9) : finale === 'forgotten' ? 0.08 : 1
   const doorA = MAP_HOME.azimuth
   return (
     <group>
@@ -177,6 +178,50 @@ function GhostNeurons() {
   )
 }
 
+/** The unlock pulse: a light leaving the trial room and running to the memory doors. */
+function Pulse() {
+  const trial = useStory((s) => s.pulse?.trial)
+  const ref = useRef<THREE.Group>(null)
+  const curve = useMemo(() => {
+    if (!trial) return null
+    const b = Number(trial.slice(-1)) as Branch
+    const all = branchPath(b)
+    const [tx, , tz] = roomPosition(trial)
+    const [fx, , fz] = roomPosition(`futur-${b}` as RoomId)
+    const near = (x: number, z: number) => all.reduce((best, p, i) => (Math.hypot(p[0] - x, p[2] - z) < Math.hypot(all[best][0] - x, all[best][2] - z) ? i : best), 0)
+    const pts = all.slice(near(tx, tz), near(fx, fz) + 1)
+    return new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])))
+  }, [trial])
+  useFrame(() => {
+    const t = useStory.getState().pulse?.t ?? 0
+    if (ref.current && curve) ref.current.position.copy(curve.getPointAt(Math.min(1, t)))
+  })
+  if (!trial || !curve) return null
+  return (
+    <group ref={ref}>
+      <mesh material={amberMaterial(3)} scale={0.45}>
+        <sphereGeometry args={[1, 20, 20]} />
+      </mesh>
+      <pointLight color={colors.amber} intensity={30} distance={14} />
+    </group>
+  )
+}
+
+/** The visitor's sentence becomes a star in the sky of the museum. */
+function WishStar() {
+  const wish = useProgress((s) => s.p.wish)
+  const ref = useRef<THREE.Mesh>(null)
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.scale.setScalar(0.6 + Math.sin(clock.elapsedTime * 1.3) * 0.08)
+  })
+  if (!wish) return null
+  return (
+    <mesh ref={ref} position={[18, 30, -20]} material={amberMaterial(2.5)}>
+      <icosahedronGeometry args={[1, 2]} />
+    </mesh>
+  )
+}
+
 /** Zooming into a selected door enters the room. */
 function ZoomIntoDoor() {
   useFrame(() => {
@@ -218,6 +263,8 @@ export function MapScene({ capture = false }: { capture?: boolean }) {
       {ROOMS.map((id) => (
         <Pod key={id} id={id} />
       ))}
+      <Pulse />
+      <WishStar />
       {!capture && <ZoomIntoDoor />}
     </group>
   )
