@@ -1,5 +1,7 @@
 # Prompt 09: La Chaise de 2100 and La Chambre forte
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. Brain families: Purkinje fans form the plenary ceiling of La Chaise de 2100; the Chambre forte drawers line a hippocampus spiral and each lights as the letter's impulse reaches it.
+
 *(Can run at the same time as 08 and 10, each on its own branch, by another person.)*
 
 You direct the room where the visitor sits in the place of someone not yet born, and the room where they leave something for them.

@@ -6,6 +6,7 @@ import { useRoomContext } from '../core/roomContext'
 import { navigate } from '../core/router'
 import { useProgress } from '../core/store'
 import { expo, rooms, WINGS } from '../content/rooms'
+import { OPENING } from '../content/texts'
 import { Button } from '../kit'
 import { Dialogue } from '../kit/Dialogue'
 import { Quiz } from '../museum/Quiz'
@@ -34,23 +35,20 @@ export function PlanPage() {
       <header>
         <h1>Dernier Croissant</h1>
         <p className="plan__lead">Le musée des réussites de l’Humanité, de 2006 à 2046.</p>
+        <p>{OPENING}</p>
         <p>
-          Vous avez écrit une bêtise à une IA obscure, et elle vous a envoyé en 2046. Là-bas, vous avez visité un musée. Vous êtes revenu en 2026, et le souvenir de cette visite s’en va.
-          Ce site n’est pas le musée : c’est votre souvenir du musée. C’est pour ça que des portes manquent et que des mots tombent des murs.
+          En 2046, vous avez visité un musée. Selma, la guide, vous attendait. Ses salles rendent un souvenir chacune.
+          Neuf salles : trois épreuves, six souvenirs. On entre en 2006, on ressort en 2046.
+          Le vrai est daté et sourcé, marqué « Archives ». L’inventé porte « Souvenir de 2046 ».
         </p>
-        <p>
-          Selma vous guide. Son badge dit « Guide 100 % humaine ». Vous avez oublié son visage, pas sa voix.
-          Neuf salles : trois épreuves, et six souvenirs où l’on entre en 2006 et d’où l’on sort en 2046.
-          Ce qui est réel est daté et sourcé, marqué « Archives ». Ce qui vient après 2026 est inventé, marqué « Souvenir de 2046 ».
-        </p>
-        <p>Version texte, sans 3D : mêmes salles, même progression, même fin.</p>
-        {p.finale === 'forgotten' && <p className="plan__oubli">Tout est oublié. Les salles sont grises. Seule l’ampoule, dans votre poche, brille encore. Elle tire vers la chambre forte.</p>}
+        <p>Version texte, sans 3D. Mêmes salles, même fin.</p>
+        {p.finale === 'forgotten' && <p className="plan__oubli">Tout est oublié. Seule l’ampoule, dans votre poche, brille encore.</p>}
         {p.finale === 'restored' && <p className="plan__oubli">L’aube est entrée dans le musée.</p>}
         <p><a href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>Aller au musée en 3D</a></p>
       </header>
       <section aria-labelledby="hall-h">
         <h2 id="hall-h">La salle des Pas perdus</h2>
-        <p>Une nef ronde de vingt mètres, des nervures qui se ramifient, le bureau de Selma. Au plafond, un lustre de centaines d’ampoules éteintes : chaque souvenir en allume une branche.</p>
+        <p>Une nef ronde de vingt mètres. Des colonnes vivantes qui se ramifient. Le bureau de Selma. Au plafond, un lustre éteint : chaque souvenir en allume une branche.</p>
         <h3>Exposition temporaire : 20 ans de Nuit de l’Info, jusqu’à l’aube</h3>
         <ul>{expo.map((c) => <li key={c.id}><strong>{c.title}</strong> ({c.year}, {c.mark}). {c.text}</li>)}</ul>
       </section>

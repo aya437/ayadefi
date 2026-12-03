@@ -9,8 +9,7 @@ import { announce, useUi } from '../core/ui'
 import { setHeartLevel, sfx } from '../core/audio'
 import { rooms } from '../content/rooms'
 import { holdGlitch, playGlitch, releaseGlitch } from '../kit/glitch'
-import { flyTo } from './CameraRig'
-import { MAP_HOME, roomFacing, roomPosition } from './layout'
+import { useCamera } from './camera/store'
 import { create } from 'zustand'
 import { useMapUi } from './mapUi'
 
@@ -47,10 +46,7 @@ export async function playUnlockOnMap(id: TrialId) {
   useStory.getState().set({ skip: () => (skipped = true) })
   navigate('/')
   await wait(450)
-  const from = roomPosition(id)
-  const to = roomPosition(`passe-${b}` as RoomId)
-  const mid: [number, number, number] = [(from[0] + to[0]) / 2, 1.5, (from[2] + to[2]) / 2]
-  void flyTo({ target: mid, distance: 26, azimuth: roomFacing(id) + Math.PI + 0.6, polar: 0.95 })
+  useCamera.getState().goTo(`door-passe-${b}`)
   const t0 = performance.now()
   const dur = useSettings.getState().reducedMotion ? 1500 : 4200
   while (!skipped) {
@@ -79,7 +75,7 @@ export async function playGrandOubli() {
   navigate('/')
   holdGlitch('grand-oubli', 0.25)
   await speak('oubli-1')
-  void flyTo(MAP_HOME)
+  useCamera.getState().goTo('home')
   useStory.getState().set({ oubli: { from: before, lit, phase: 'losing' } })
   void speak('oubli-2')
   // rooms go out one by one, in reverse order

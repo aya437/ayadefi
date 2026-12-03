@@ -10,14 +10,21 @@ import { useUi } from '../core/ui'
 import { Dialogue } from '../kit/Dialogue'
 import { AnchorProjector, CodeEnvironment, MoonIcon, Post } from '../kit'
 import { MapScene } from './MapScene'
-import { Carnet, MapCard, MapControls, MapPins, MiniMap, Onboarding, Refus, Search, SettingsPanel, TopBar } from './Overlays'
+import { Carnet, MapCard, MapPins, Onboarding, Refus, Search, SettingsPanel, TopBar } from './Overlays'
 import { Quiz } from './Quiz'
 import { MemoryRoom3D, TrialRoom3D, useTrialModule } from './RoomScene'
 import { MemoryOverlay, TrialOverlay } from './RoomOverlay'
 import { refuse } from './navigation'
-import { nudge, useCam } from './CameraRig'
+import { CameraRig } from './camera/CameraRig'
+import { useCameraInput } from './camera/input'
+import { CueDriver } from '../kit/three/light'
+import { SpaceDirector } from './spaces/SpaceDirector'
+import { ROOM_CENTER, type SpaceId } from './spaces'
+import { Axone } from './spaces/axone'
+import { SPACES } from './spaces'
 import { roomTone } from '../core/audio'
 import { finishTrial } from './unlock'
+import { UI } from '../content/texts'
 import { ForgottenWelcome, LampInPocket, OubliOverlay, SkipSequence } from './StoryOverlays'
 import { playGrandOubli, useStoryDirector } from './story'
 import { DevToolbar } from '../pages/DevToolbar'
@@ -25,7 +32,8 @@ import { DevToolbar } from '../pages/DevToolbar'
 export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boolean }) {
   const p = useProgress((s) => s.p)
   const jury = useProgress((s) => s.jury)
-  const capture = searchParam('capture') === 'first-frame'
+  // screenshots: ?capture=first-frame or ?station=<space>.<id> hide the whole interface
+  const capture = searchParam('capture') === 'first-frame' || !!searchParam('station')
   const reduced = useSettings((s) => s.reducedMotion)
   const [fade, setFade] = useState(false)
   const [ready, setReady] = useState(false)
@@ -39,12 +47,15 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
     else if (room && !allowed) void refuse(room)
   }, [room, allowed, oubli])
 
-  // short crossfade between places: no visible page load
+  // reduced motion: places change with a 250 ms dissolve; otherwise the visitor walks through the axone
   useEffect(() => {
+    if (!reduced) return
     setFade(true)
-    const t = setTimeout(() => setFade(false), reduced ? 250 : 600)
+    const t = setTimeout(() => setFade(false), 250)
     return () => clearTimeout(t)
   }, [room, reduced])
+  // a direct link to a room starts inside it: no intro, no pop-up
+  const [landedInRoom] = useState(() => !!room)
 
   useEffect(() => {
     const bump = () => useUi.getState().set({ lastActivity: Date.now() })
@@ -60,40 +71,35 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
   useStoryDirector(!shown && !dev)
   const sound = useSettings((s) => s.sound)
   useEffect(() => roomTone(sound && !!shown), [sound, shown])
-  // keyboard on the map: arrows move, + and - zoom (when no field has focus)
-  useEffect(() => {
-    if (shown) return
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select, [role="dialog"]')) return
-      const d = useCam.getState().goal.distance * 0.08
-      const move: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }
-      if (move[e.key]) {
-        e.preventDefault()
-        nudge({ pan: move[e.key] })
-      }
-      if (e.key === '+' || e.key === '=') nudge({ zoom: 0.8 })
-      if (e.key === '-') nudge({ zoom: 1.25 })
-    }
-    addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
-  }, [shown])
+  const [root, setRoot] = useState<HTMLDivElement | null>(null)
+  useCameraInput(root, !capture)
+  const spaceId: SpaceId = shown ?? 'hall'
 
   const trialId = (shown && kindOf(shown) === 'trial' ? shown : 'salle-1') as TrialId
   const isTrial = !!shown && kindOf(shown) === 'trial'
   const ctx = useRoomContext(trialId, { dev, onComplete: finishTrial })
   const { mod, error } = useTrialModule(isTrial ? trialId : null)
   return (
-    <div className={`museum${p.finale === 'forgotten' ? ' is-forgotten' : ''}${shown ? ' has-room' : ''}`}>
+    <div ref={setRoot} className={`museum${p.finale === 'forgotten' ? ' is-forgotten' : ''}${shown ? ' has-room' : ''}`}>
       <World capture={capture} forgotten={p.finale === 'forgotten' ? 1 : 0} dawn={p.finale === 'restored' ? 1 : 0} onReady={() => setReady(true)}>
-        {!shown ? <MapScene capture={capture} /> : isTrial ? <TrialRoom3D key={shown} id={trialId} mod={mod} ctx={ctx} /> : <MemoryRoom3D key={shown} id={shown as MemoryId} />}
+        <group key={spaceId}>
+          {!shown ? (
+            <MapScene capture={capture} />
+          ) : (
+            <group position={ROOM_CENTER}>
+              {isTrial ? <TrialRoom3D id={trialId} mod={mod} ctx={ctx} /> : <MemoryRoom3D id={shown as MemoryId} />}
+            </group>
+          )}
+          {SPACES[spaceId].entrance && <Axone exitColor={SPACES[spaceId].color} />}
+          <SpaceDirector id={spaceId} />
+        </group>
       </World>
       {shown && !capture && (isTrial ? <TrialOverlay key={shown} id={trialId} mod={mod} error={error} ctx={ctx} dev={dev} /> : <MemoryOverlay key={shown} id={shown as MemoryId} />)}
       <div className={`fade${fade ? ' is-on' : ''}`} aria-hidden="true" />
       {!ready && !capture && (
         <div className="loader" role="status">
           <MoonIcon phase={0.2} size={56} />
-          <p>Le musée se souvient…</p>
+          <p>{UI.loading}</p>
         </div>
       )}
       {!capture && (
@@ -102,8 +108,6 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
             <>
               <MapPins />
               <Search />
-              <MapControls />
-              <MiniMap />
               <MapCard />
             </>
           )}
@@ -117,7 +121,7 @@ export function Museum({ room, dev = false }: { room: RoomId | null; dev?: boole
           <Quiz />
           <Carnet />
           <SettingsPanel />
-          {!dev && <Onboarding />}
+          {!dev && !(landedInRoom && shown) && <Onboarding />}
           {dev && <DevToolbar room={(room ?? 'salle-1') as TrialId} />}
         </>
       )}
@@ -158,7 +162,7 @@ export function useQuality(): 'low' | 'medium' | 'high' {
 }
 
 /** The single canvas. Quality: pixel ratio, bloom and shadows follow the setting. */
-function World({ children, capture, forgotten, dawn, onReady }: { children: ReactNode; capture: boolean; forgotten: number; dawn: number; onReady: () => void }) {
+export function World({ children, capture, forgotten, dawn, onReady }: { children: ReactNode; capture: boolean; forgotten: number; dawn: number; onReady: () => void }) {
   const quality = useQuality()
   const dpr: [number, number] = capture ? [1, 1] : quality === 'low' ? [0.7, 1] : quality === 'high' ? [1, 2] : [1, 1.4]
   return (
@@ -176,6 +180,8 @@ function World({ children, capture, forgotten, dawn, onReady }: { children: Reac
     >
       <Suspense fallback={null}>
         {children}
+        <CameraRig />
+        <CueDriver />
         <CodeEnvironment intensity={0.16} />
         <AnchorProjector />
         <AutoQuality />

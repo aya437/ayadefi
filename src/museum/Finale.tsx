@@ -8,6 +8,7 @@ import { announce } from '../core/ui'
 import { actionCards, RECALL_ROOMS, rooms, type MemoryRoom } from '../content/rooms'
 import { Button, Panel } from '../kit'
 import { BackToMap } from './RoomOverlay'
+import { UI } from '../content/texts'
 
 const plain = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -55,14 +56,20 @@ export function Finale() {
     await speak('fin-yes')
     if (useProgress.getState().p.finale === 'restored') {
       setStage('reveal')
-      await speakAll(['fin-face', 'lamp-1', 'lamp-2', 'letter'])
+      // never more than three lines in a row: a silence, then the truth at the round door
+      await speakAll(['fin-face', 'fin-voice'])
+      await new Promise((r) => setTimeout(r, 1200))
+      await speakAll(['lamp-1', 'lamp-2', 'lamp-3'])
       setStage('letter')
+      void speak('letter')
     }
   }
   const send = async () => {
     useProgress.getState().writeLetter({ text, card, name })
     setStage('done')
-    await speakAll(['stamp', 'dawn', 'last'])
+    await speakAll(['stamp', 'coat', 'dawn'])
+    await new Promise((r) => setTimeout(r, 1500))
+    await speakAll(['finish', 'last'])
   }
 
   const r = next ? recallOf(next) : null
@@ -71,8 +78,8 @@ export function Finale() {
       <BackToMap />
       {stage === 'place' && (
         <Panel title="Un socle vide" className="memory-panel">
-          <p>Dans votre poche, l’ampoule est la seule chose qui brille encore. Le socle a sa forme exacte.</p>
-          <Button variant="primary" onClick={() => void place()}>Poser l’ampoule sur le socle</Button>
+          <p>Dans votre poche, l’ampoule brille encore. Le socle a sa forme.</p>
+          <Button variant="primary" onClick={() => void place()}>{UI.placeLamp}</Button>
         </Panel>
       )}
       {stage === 'recall' && r && next && (
@@ -81,7 +88,7 @@ export function Finale() {
           <form onSubmit={(e) => { e.preventDefault(); void answer(remembers(words, r.ideas)) }}>
             <label htmlFor="recall-words">Avec vos mots</label>
             <input id="recall-words" value={words} maxLength={140} autoComplete="off" onChange={(e) => setWords(e.target.value)} />
-            <Button type="submit" disabled={!words.trim()}>Dire</Button>
+            <Button type="submit" disabled={!words.trim()}>{UI.say}</Button>
           </form>
           <p>Ou choisissez :</p>
           <div className="quiz__choices">
@@ -92,7 +99,7 @@ export function Finale() {
       )}
       {stage === 'reveal' && (
         <Panel title="Vingt watts" className="memory-panel">
-          <p>Un cerveau humain consomme environ vingt watts. La lumière de ce musée, c’était vous, qui vous souveniez.</p>
+          <p>Cette lampe, c’est vous qui me l’avez prêtée.</p>
         </Panel>
       )}
       {stage === 'letter' && (
@@ -107,12 +114,12 @@ export function Finale() {
                 </label>
               ))}
             </fieldset>
-            <label htmlFor="letter">Écrivez sans aide. Votre lettre reste sur cet appareil.</label>
+            <label htmlFor="letter">Ici, personne ne vous aide. La lettre reste sur cet appareil.</label>
             <textarea id="letter" maxLength={LETTER_MAX} rows={5} value={text} onChange={(e) => setText(e.target.value)} />
             <p className="counter" aria-live="polite">{text.length} / {LETTER_MAX}</p>
             <label htmlFor="letter-name">Signature (facultatif)</label>
             <input id="letter-name" maxLength={NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
-            <Button variant="primary" type="submit" disabled={!text.trim()}>Glisser la lettre dans le tiroir</Button>
+            <Button variant="primary" type="submit" disabled={!text.trim()}>{UI.sendLetter}</Button>
           </form>
         </Panel>
       )}
@@ -120,8 +127,7 @@ export function Finale() {
         <Panel title="100 % humain" className="memory-panel">
           <p className="wish">« {p.letter.text} »</p>
           {p.letter.name && <p>{p.letter.name}</p>}
-          <p>Tamponné le {new Date(p.letter.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Ouverture prévue en 2046.</p>
-          <p>À dans vingt ans.</p>
+          <p>Tamponné le {new Date(p.letter.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Ouverture en 2046.</p>
         </Panel>
       )}
     </div>

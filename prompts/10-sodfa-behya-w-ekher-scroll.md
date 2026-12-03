@@ -1,5 +1,7 @@
 # Prompt 10: Les Hasards heureux and La Vie connectée
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. Brain families: the storeroom racks follow a hippocampus spiral; star-shaped cells hold the long gallery and feed the scroll like a nerve.
+
 *(Can run at the same time as 08 and 09, each on its own branch, by another person.)*
 
 You direct the two rooms of the first wing: the first memories the visitor gets. One is full, dusty and playful. The other is almost nothing: a line of light.

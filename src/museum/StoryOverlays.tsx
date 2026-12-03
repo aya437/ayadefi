@@ -6,13 +6,14 @@ import { useProgress } from '../core/store'
 import { Button, MoonIcon, Panel } from '../kit'
 import { useStory } from './story'
 import { useMapUi } from './mapUi'
+import { UI } from '../content/texts'
 
 export function SkipSequence() {
   const skip = useStory((s) => s.skip)
   if (!skip) return null
   return (
     <Button className="skip-seq no-glitch" onClick={skip}>
-      Passer
+      {UI.skip}
     </Button>
   )
 }
@@ -36,12 +37,12 @@ export function ForgottenWelcome() {
   }
   return (
     <div className="overlay overlay--grey" role="dialog" aria-modal="true" aria-labelledby="grey-title">
-      <Panel className="onboard is-grey" title="Bonsoir" labelledBy="grey-title">
-        <p>Bonsoir. C’est votre première visite ?</p>
-        <p className="onboard__note">Le ticket est vierge. Les salles sont grises. Dans votre poche, une ampoule est encore allumée.</p>
+      <Panel className="onboard is-grey" title={UI.greyTitle} labelledBy="grey-title">
+        <p>{UI.greyText}</p>
+        <p className="onboard__note">{UI.greyNote}</p>
         <div className="onboard__actions">
-          <Button variant="primary" onClick={() => { close(); useMapUi.getState().select('futur-3') }}>Suivre la lumière de l’ampoule</Button>
-          <Button variant="quiet" onClick={close}>Regarder autour</Button>
+          <Button variant="primary" onClick={() => { close(); useMapUi.getState().select('futur-3') }}>{UI.followLamp}</Button>
+          <Button variant="quiet" onClick={close}>{UI.lookAround}</Button>
         </div>
       </Panel>
     </div>
@@ -64,7 +65,7 @@ export function LampInPocket() {
       aria-label={forgotten ? 'L’ampoule, seule lumière restante, tire vers la dernière porte' : 'L’ampoule de 20 watts, dans votre poche'}
     >
       <MoonIcon phase={0.18} size={28} />
-      <span>{forgotten ? 'L’ampoule tire vers la dernière porte' : 'Une ampoule de 20 W, dans votre poche'}</span>
+      <span>{forgotten ? UI.lampCalling : UI.lampPocket}</span>
     </button>
   )
 }

@@ -1,5 +1,7 @@
 # Prompt 13: the temporary exhibition, languages, small treasures
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. Keep the brain decision in every new piece (DIRECTION top note, §2b, §4b, §7b).
+
 You finish what makes people stay and talk about it. Do the parts in this order and stop when time is short: each one is complete alone.
 
 **Read:** `docs/DIRECTION.md`, `docs/CINEMA.md` D (gallery), `reference/concept-brief.txt` §4 and §5, `reference/defis/*`.

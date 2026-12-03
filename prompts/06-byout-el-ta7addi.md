@@ -1,5 +1,7 @@
 # Prompt 06: the three trial rooms, ready for the teams
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. Trial rooms are synapse chambers: on `complete()` the strongest impulse leaves the room, races through the passage beside the visitor and opens the next `Synapse` door.
+
 You build three film sets and leave an empty stage in each. The teams' projects arrive later in their own folders. **You do not build the projects.** You make it impossible for them to look out of place.
 
 **Read:** `docs/DIRECTION.md` §2 to 5, `docs/CINEMA.md` E, `docs/CONTRACT.md`, `reference/defis/*`, `reference/idee-salle-1-roulette.txt`, `reference/idee-salle-2-turing-46.txt`.

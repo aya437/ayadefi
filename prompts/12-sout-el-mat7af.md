@@ -1,5 +1,7 @@
 # Prompt 12: the sound of the museum
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. Nerve sounds (CINEMA B): a very low slow pulse, felt more than heard; a soft tick on each ring, moving in space; a breath of grains at each synapse; total silence when a path dies.
+
 You are the sound designer. Half of cinema is sound, and right now there is almost none.
 
 **Read:** `docs/DIRECTION.md` §3, 4, 8, `docs/CINEMA.md` (the sound notes in every space), `docs/VOIX.md`, `src/core/audio.ts`, `speak.ts`.

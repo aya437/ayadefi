@@ -1,5 +1,7 @@
 # Prompt 08: La Pièce vide and Vingt Watts
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. Brain families: La Pièce vide is the only room where living matter withdraws; in Vingt Watts the machines have no fibre at all and the bulb is wired to a single living dendrite.
+
 *(Can run at the same time as 09 and 10, each on its own branch, by another person.)*
 
 You direct two rooms that answer each other: one where nothing happened, one where something enormous is beaten by something tiny. These are the two most important memories for the jury.

@@ -21,7 +21,7 @@ describe('rooms content (DIRECTION §6)', () => {
       for (const c of r.archives) expect(c.mark, c.id).toBe('Archives')
     }
     for (const c of cartels.filter((x) => x.mark === 'Souvenir de 2046')) expect(Number(c.year.slice(0, 4)), c.id).toBeGreaterThan(2026)
-    expect(cartels.filter((c) => c.mark === 'Archives' && !c.source).map((c) => c.id)).toEqual(['chauffeur', 'carte', 'cle', 'grand-mere'])
+    expect(cartels.filter((c) => c.mark === 'Archives' && !c.source).map((c) => c.id)).toEqual(['chauffeur', 'grand-mere'])
     for (const p of expo) if (p.mark === 'Archives' && p.year !== '2026') expect(p.source, p.id).toBeTruthy()
   })
 

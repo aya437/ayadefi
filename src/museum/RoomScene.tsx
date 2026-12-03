@@ -6,7 +6,6 @@ import { rooms } from '../content/rooms'
 import { centrepieces } from '../rooms/centrepieces'
 import { Crescent, NeuronVault, Plaque, Spotlight, Bench, branchAccent, colors } from '../kit'
 import { useMemoryLevel } from '../kit/hooks'
-import { CameraRig, flyTo, setView, type CamGoal } from './CameraRig'
 
 const loaders: Record<TrialId, () => Promise<{ default: TrialRoomModule }>> = {
   'salle-1': () => import('../rooms/salle-1-hasard'),
@@ -60,23 +59,6 @@ export class RoomBoundary extends Component<{ children: ReactNode; fallback: Rea
 
 const ROOM_RADIUS = 7
 
-/** Viewpoints inside a room, reached with the floor arrows. */
-export const viewpoints: { label: string; goal: CamGoal }[] = [
-  { label: 'La scène', goal: { target: [0, 1.3, 0], distance: 5.2, azimuth: 0, polar: 1.25 } },
-  { label: 'Le côté gauche', goal: { target: [-3, 1.3, 0], distance: 3.4, azimuth: -0.7, polar: 1.3 } },
-  { label: 'Le côté droit', goal: { target: [3, 1.3, 0], distance: 3.4, azimuth: 0.7, polar: 1.3 } },
-]
-
-export const ROOM_LIMITS = { minDistance: 1.6, maxDistance: ROOM_RADIUS - 1.4, minPolar: 0.55, maxPolar: 1.48, panRadius: 3.5, center: [0, 0, 0] as [number, number, number], drag: 'orbit' as const }
-
-function RoomCamera({ id }: { id: RoomId }) {
-  useEffect(() => {
-    setView({ ...viewpoints[0].goal, distance: ROOM_LIMITS.maxDistance }, ROOM_LIMITS)
-    void flyTo(viewpoints[0].goal)
-  }, [id])
-  return <CameraRig />
-}
-
 /** Shared shell of every room: vault, entrance, furniture, light. */
 function Shell({ id, children }: { id: RoomId; children: ReactNode }) {
   const memory = useMemoryLevel(id)
@@ -85,13 +67,11 @@ function Shell({ id, children }: { id: RoomId; children: ReactNode }) {
   return (
     <group>
       <color attach="background" args={[colors.night]} />
-      <fog attach="fog" args={[colors.night, 10, 28]} />
       <ambientLight intensity={0.12 + 0.1 * memory} />
-      <NeuronVault radius={ROOM_RADIUS} height={7.5} ribs={10} memory={memory} accent={accent}>
+      <NeuronVault radius={ROOM_RADIUS} height={7.5} ribs={10} memory={memory} accent={accent} doorAt={0.25}>
         <Plaque position={[2.8, 1.5, 2.4]} rotation={[0, -0.6, 0]} title={room.title} text={[room.wing, room.year].filter(Boolean).join(' · ')} width={1} memory={memory} />
-        <Bench position={[0, 0, 4.4]} memory={memory} />
+        <Bench position={[1.3, 0, 4.6]} rotation={[0, -0.25, 0]} memory={memory} />
       </NeuronVault>
-      <RoomCamera id={id} />
       {children}
     </group>
   )

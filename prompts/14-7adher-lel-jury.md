@@ -1,5 +1,7 @@
 # Prompt 14: ready for the jury
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. Judge every picture with both questions: would a stranger say « I am inside a brain » AND « this is a museum » within two seconds?
+
 You are the studio's finishing team: strict, calm, and allowed to delete. Nothing new is added. You have the final cut.
 
 **Read:** `docs/DIRECTION.md` §5, 8, 9, `docs/RESTE.md`, `docs/TODO-FACTS.md`, `reference/defis/*`, `reference/subject.txt`.

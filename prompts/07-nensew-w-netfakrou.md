@@ -1,5 +1,7 @@
 # Prompt 07: forgetting, remembering, and the doors that refuse
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. Forgetting is the nerve fading: fibres dim from their ends towards the centre, dust appears, spines fall. A refused room: the impulse starts, slows, turns grey and dies before the gap (`fire(..., { lost: true, reach })`, `Synapse.refuse()`). Looking 600 ms at an exhibit connects it with a lit thread.
+
 You are the gameplay designer. The whole idea of the site must be **felt in the hand**: things go if you do not care for them, and they come back when you do.
 
 **Read:** `docs/DIRECTION.md` §1, 7, 8 and the axone in `docs/CINEMA.md` B. Then `src/kit/glitch.ts`, `useMemoryLevel`, `src/museum/navigation.ts`.

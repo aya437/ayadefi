@@ -1,5 +1,7 @@
 # Prompt 04: the grand hall and Selma
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. The ribs are **long pyramidal dendrites** grown with `grow()` (Rall's law), held by numbered brass collars, turning from plaster into living fibre above 3.5 m; the vault coffers are **brain folds** (`Folds`); the chandelier is the **nucleus**: each remembered room sends its impulse home (`NerveNetwork.fire`) and lights its branch; the three doors are `Synapse` doors.
+
 You are the architect and lighting designer of the *Salle des Pas perdus*. It is the heart: the visitor comes back here ten times, and each time it must have changed.
 
 **Read:** `docs/DIRECTION.md` §1 to 4 and `docs/CINEMA.md` D. Look at `reference/images/hall.webp`. Replace `HallInterior.tsx`.

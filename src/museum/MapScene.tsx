@@ -1,16 +1,14 @@
 // The map of the mind: a glass dome (the grand hall) and three long neural branches with their rooms.
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { doorState, moonPhase, ROOMS, type Branch, type RoomId } from '../core/progress'
 import { useProgress } from '../core/store'
 import { rooms } from '../content/rooms'
 import { Crescent, Door, Instanced, NeuronVault, amberMaterial, branchAccent, colors, glassMaterial, latheGeometry, pearlMaterial, taperedTubeGeometry, tubeGeometry } from '../kit'
 import { useRoomMemory, useStory } from './story'
-import { CameraRig, setView, useCam } from './CameraRig'
 import { DOME, MAP_HOME, POD_RADIUS, branchPath, roomFacing, roomPosition } from './layout'
-import { enterRoom } from './navigation'
-import { useMapUi } from './mapUi'
+import { radialTexture } from '../kit/three/light'
 import { HallInterior } from './HallInterior'
 
 const AXON_R = 1.25
@@ -158,7 +156,7 @@ function Stars({ frozen }: { frozen?: boolean }) {
   })
   return (
     <points ref={ref} geometry={geom}>
-      <pointsMaterial size={0.55} color="#9fb6d6" transparent opacity={0.55} sizeAttenuation fog={false} />
+      <pointsMaterial size={0.9} map={radialTexture('pool')} color="#9fb6d6" transparent opacity={0.55} depthWrite={false} sizeAttenuation fog={false} />
     </points>
   )
 }
@@ -222,39 +220,15 @@ function WishStar() {
   )
 }
 
-/** Zooming into a selected door enters the room. */
-function ZoomIntoDoor() {
-  useFrame(() => {
-    const { goal, flying } = useCam.getState()
-    const sel = useMapUi.getState().selected
-    if (flying || !sel || sel === 'hall' || goal.distance > 7.2) return
-    const [x, , z] = roomPosition(sel)
-    if (Math.hypot(goal.target[0] - x, goal.target[2] - z) < 5) {
-      useMapUi.getState().select(null)
-      enterRoom(sel)
-    }
-  })
-  return null
-}
-
 export const stateLabel = (s: string) =>
   s === 'open' ? 'Ouverte' : s === 'ajar' ? 'Entrouverte, de la lumière passe dessous' : s === 'shell' ? 'Vide' : 'Dans l’oubli'
 
-export const MAP_LIMITS = { minDistance: 6.5, maxDistance: 95, minPolar: 0.3, maxPolar: 1.38, panRadius: 42, center: [0, 0, 0] as [number, number, number], drag: 'pan' as const }
-
 export function MapScene({ capture = false }: { capture?: boolean }) {
-  useEffect(() => {
-    // portrait screens see less width: step back so the three branches stay in view
-    const aspect = window.innerWidth / window.innerHeight
-    setView({ ...MAP_HOME, distance: MAP_HOME.distance * (aspect < 1 ? 1.9 : 1) }, MAP_LIMITS)
-  }, [])
   return (
     <group>
       <color attach="background" args={[colors.night]} />
-      <fog attach="fog" args={[colors.night, 55, 160]} />
       <ambientLight intensity={0.15} />
       <hemisphereLight args={['#33507a', colors.night, 0.35]} />
-      <CameraRig frozen={capture} />
       <Moon />
       <Stars frozen={capture} />
       <GhostNeurons />
@@ -267,7 +241,6 @@ export function MapScene({ capture = false }: { capture?: boolean }) {
       ))}
       <Pulse />
       <WishStar />
-      {!capture && <ZoomIntoDoor />}
     </group>
   )
 }

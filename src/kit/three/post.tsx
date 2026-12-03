@@ -51,11 +51,11 @@ const GlitchShader = {
       c.rgb = mix(c.rgb, dusty, desat);
       // alerte: a slow cold wave, never a flash
       if (uScene > 1.5 && uScene < 2.5) c.rgb = mix(c.rgb, c.rgb * vec3(0.75, 0.85, 1.1), k * (0.5 + 0.5 * sin(uTime * 2.0 - length(vUv - 0.5) * 10.0)));
-      // light dies at the edges
-      float vig = smoothstep(0.95, 0.25, length(vUv - 0.5));
-      c.rgb *= mix(1.0, vig, 0.35 + 0.5 * k);
-      // dust grain
-      c.rgb += (hash(vUv * 900.0 + uTime) - 0.5) * 0.035 * (uForgotten + k);
+      // light dies at the edges: a 12 % vignette, more when memory fails
+      float vig = smoothstep(0.95, 0.25, length((vUv - 0.5) * vec2(1.0, 0.85)));
+      c.rgb *= mix(1.0, vig, 0.12 + 0.5 * k);
+      // fine film grain, 2 %, stronger in the forgotten museum
+      c.rgb += (hash(vUv * 900.0 + fract(uTime * 7.0)) - 0.5) * (0.02 + 0.03 * (uForgotten + k)) * (0.4 + c.rgb);
       // sunrise: warmth spreads from the bottom
       c.rgb += vec3(1.0, 0.62, 0.35) * uDawn * 0.25 * smoothstep(0.9, 0.0, vUv.y);
       gl_FragColor = c;
@@ -92,7 +92,8 @@ export function Post({ quality, forgotten = 0, dawn = 0, frozen = false }: PostP
   const { composer, bloom, glitch } = useMemo(() => {
     const composer = new EffectComposer(gl)
     composer.addPass(new RenderPass(scene, camera))
-    const bloom = new UnrealBloomPass(new THREE.Vector2(size.width, size.height), 0.5, 0.35, 0.9)
+    // bloom only above real lamp brightness: the target is half-float linear light, a lit wall stays below 1
+    const bloom = new UnrealBloomPass(new THREE.Vector2(size.width, size.height), 0.55, 0.6, 1.0)
     composer.addPass(bloom)
     const glitch = new ShaderPass(GlitchShader)
     composer.addPass(glitch)

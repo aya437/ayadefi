@@ -8,9 +8,9 @@ import { useUi } from '../core/ui'
 import { lines } from '../core/voices'
 import { startHeartbeat, stopAll } from '../core/audio'
 import { expo, rooms } from '../content/rooms'
+import { TICKETS, UI } from '../content/texts'
 import { Anchored, Button, Label, MemoryText, MoonProgress, Panel, Ticket, branchAccent, colors } from '../kit'
-import { flyTo, nudge, useCam } from './CameraRig'
-import { DOME, MAP_HOME, roomPosition } from './layout'
+import { DOME, roomPosition } from './layout'
 import { enterRoom } from './navigation'
 import { stateLabel } from './MapScene'
 import { useMapUi } from './mapUi'
@@ -76,8 +76,8 @@ export function Search() {
   }, [q])
   return (
     <div className="search">
-      <label className="sr-only" htmlFor="search">Chercher un souvenir</label>
-      <input id="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher un souvenir" autoComplete="off"
+      <label className="sr-only" htmlFor="search">{UI.search}</label>
+      <input id="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={UI.search} autoComplete="off"
         onKeyDown={(e) => { if (e.key === 'Enter' && hits[0]) { useMapUi.getState().select(hits[0]); setQ('') } }} />
       {q.trim() && (
         <div className="search__results" role="listbox" aria-label="Résultats">
@@ -85,41 +85,10 @@ export function Search() {
             <button key={id} type="button" role="option" aria-selected="false" onClick={() => { useMapUi.getState().select(id); setQ('') }}>
               {rooms[id].title} <span>{rooms[id].year}</span>
             </button>
-          )) : <p>Aucun souvenir trouvé.</p>}
+          )) : <p>{UI.searchNone}</p>}
         </div>
       )}
     </div>
-  )
-}
-
-export function MapControls() {
-  return (
-    <div className="map-controls" role="group" aria-label="Se déplacer sur le plan">
-      <Button aria-label="Zoomer" onClick={() => nudge({ zoom: 0.7 })}>+</Button>
-      <Button aria-label="Dézoomer" onClick={() => nudge({ zoom: 1.4 })}>−</Button>
-      <Button aria-label="Recentrer le plan" onClick={() => { useMapUi.getState().select(null); void flyTo(MAP_HOME) }}>⌂</Button>
-    </div>
-  )
-}
-
-/** Top-down mini map: rooms as dots, the view as a ring. Clickable. */
-export function MiniMap() {
-  const jury = useProgress((s) => s.jury)
-  const p = useProgress((s) => s.p)
-  const target = useCam((s) => s.goal.target)
-  const S = 2.6
-  const toXY = (x: number, z: number) => [60 + x * 1.5, 60 + z * 1.5]
-  return (
-    <svg className="minimap" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r={6.5 * 1.5} className="minimap__hall" />
-      {ROOMS.map((id) => {
-        const [x, , z] = roomPosition(id)
-        const [cx, cy] = toXY(x, z)
-        const s = doorState(p, id, { jury })
-        return <circle key={id} cx={cx} cy={cy} r={S} className={`minimap__room is-${s}`} onClick={() => useMapUi.getState().select(id)} />
-      })}
-      <circle cx={toXY(target[0], target[2])[0]} cy={toXY(target[0], target[2])[1]} r="7" className="minimap__view" />
-    </svg>
   )
 }
 
@@ -145,7 +114,7 @@ export function Refus() {
           <i key={i} style={{ ['--i' as string]: i, ['--x' as string]: `${50 + 34 * Math.cos(i * 0.7) * Math.sin(i * 0.13)}%`, ['--y' as string]: `${46 + 30 * Math.sin(i * 1.1) * Math.cos(i * 0.21)}%` }} />
         ))}
       </div>
-      <p className="refus__line" aria-hidden="true">{pct ? `Souvenir retrouvé à ${pct} %...` : 'Souvenir perdu.'}</p>
+      <p className="refus__line" aria-hidden="true">{pct ? `Souvenir retrouvé à ${pct} %...` : UI.refusLost}</p>
       <p className="refus__fragment"><MemoryText text={r.fragment || r.subtitle} /></p>
       {trial && <p className="refus__hint">{trialDone ? `Visitez d’abord ${rooms[`passe-${r.branch}` as RoomId].title}.` : `${trial.title} pourrait réveiller ce souvenir.`}</p>}
     </div>
@@ -171,8 +140,8 @@ export function Onboarding() {
   if (!warned)
     return (
       <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="warn-title" ref={ref}>
-        <Panel className="onboard" title="Avant d’entrer" labelledBy="warn-title">
-          <p>Ce musée oublie. L’image peut trembler, des lettres disparaître, la lumière baisser. Il n’y a ni flash rapide ni image choquante.</p>
+        <Panel className="onboard" title={UI.warnTitle} labelledBy="warn-title">
+          <p>{UI.warnText}</p>
           <label className="switch">
             <input type="checkbox" checked={reducedEffects} onChange={(e) => useSettings.getState().set({ reducedEffects: e.target.checked, reducedMotion: e.target.checked || useSettings.getState().reducedMotion })} />
             Réduire les effets
@@ -183,9 +152,9 @@ export function Onboarding() {
           </label>
           <div className="onboard__actions">
             <Button variant="primary" onClick={() => { useSettings.getState().set({ warned: true }); if (useSettings.getState().sound) startHeartbeat() }}>
-              Entrer dans le musée
+              {UI.enter}
             </Button>
-            <Button variant="quiet" onClick={() => navigate('/plan')}>Version sans 3D</Button>
+            <Button variant="quiet" onClick={() => navigate('/plan')}>{UI.plain}</Button>
           </div>
         </Panel>
       </div>
@@ -201,12 +170,12 @@ export function Onboarding() {
   }
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="level-title" ref={ref}>
-      <Panel className="onboard" title="Trois tickets" labelledBy="level-title">
+      <Panel className="onboard" title={UI.ticketsTitle} labelledBy="level-title">
         <div className="levels">
           {([
-            ['facile', 'Une nuit douce', 'Les épreuves vous aident tôt. Le croupier souffle, l’inspecteur est patient.'],
-            ['moyen', 'Une vraie nuit', 'Les indices deviennent plus clairs à chaque essai raté.'],
-            ['difficile', 'Une nuit blanche', 'Aucun indice. Personne ne vous aide.'],
+            ['facile', TICKETS.facile.title, TICKETS.facile.text],
+            ['moyen', TICKETS.moyen.title, TICKETS.moyen.text],
+            ['difficile', TICKETS.difficile.title, TICKETS.difficile.text],
           ] as const).map(([l, title, text]) => (
             <button key={l} type="button" className="level-ticket" onClick={() => choose(l)}>
               <span className="level-ticket__title">{title}</span>
@@ -214,8 +183,9 @@ export function Onboarding() {
             </button>
           ))}
         </div>
-        <p className="onboard__note">Vous pourrez changer de ticket à tout moment, sans rien perdre.</p>
-        <Button variant="quiet" onClick={pass}>Prendre un laissez-passer : toutes les portes ouvertes, sans épreuve</Button>
+        <p className="onboard__note">{UI.ticketsNote}</p>
+        <Button variant="quiet" onClick={pass} aria-describedby="pass-note">{UI.pass}</Button>
+        <p id="pass-note" className="onboard__note">{UI.passNote}</p>
       </Panel>
     </div>
   )
@@ -232,7 +202,7 @@ export function Carnet() {
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="carnet-title">
       <Panel title="Carnet" className="carnet" onClose={() => useUi.getState().set({ panel: null })} labelledBy="carnet-title">
-        {said.length === 0 && <p>Rien encore.</p>}
+        {said.length === 0 && <p>{UI.notebookEmpty}</p>}
         <ol className="carnet__lines">
           {said.map((id) => (
             <li key={id}>
@@ -276,7 +246,7 @@ export function SettingsPanel() {
           <label className="field">Baisser la difficulté
             <select value={level} onChange={(e) => useProgress.getState().setLevel(e.target.value as Level)}>
               {(['facile', 'moyen', 'difficile'] as Level[]).slice(0, ['facile', 'moyen', 'difficile'].indexOf(level) + 1).map((l) => (
-                <option key={l} value={l}>{l === 'facile' ? 'Une nuit douce' : l === 'moyen' ? 'Une vraie nuit' : 'Une nuit blanche'}</option>
+                <option key={l} value={l}>{TICKETS[l].title}</option>
               ))}
             </select>
           </label>
@@ -287,8 +257,8 @@ export function SettingsPanel() {
           </select>
         </label>
         <h3>Progression</h3>
-        {!pass && <Button onClick={() => { useProgress.getState().takePass(); void speak('desk-pass') }}>Prendre un laissez-passer</Button>}
-        <Button onClick={() => { if (confirm('Recommencer depuis le début ? Toute la progression sera effacée.')) { useProgress.getState().restart(); navigate('/') } }}>Recommencer</Button>
+        {!pass && <Button onClick={() => { useProgress.getState().takePass(); void speak('desk-pass') }}>{UI.pass}</Button>}
+        <Button onClick={() => { if (confirm(UI.restartConfirm)) { useProgress.getState().restart(); navigate('/') } }}>{UI.restart}</Button>
       </Panel>
     </div>
   )

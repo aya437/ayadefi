@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
+import { SPACES, type SpaceId } from './museum/spaces'
 import { navigate, useRoute } from './core/router'
 import { useSettings } from './core/store'
 import { Museum } from './museum/Museum'
@@ -8,6 +9,7 @@ import { Credits } from './pages/Credits'
 import { useUi } from './core/ui'
 
 const DevKit = lazy(() => import('./pages/DevKit'))
+const Studio = lazy(() => import('./pages/Studio'))
 const DevIndex = lazy(() => import('./pages/DevIndex'))
 
 function hasWebGL() {
@@ -57,7 +59,13 @@ export default function App() {
       page = <Credits />
       break
     case 'dev-kit':
+      page = <Studio space="kit" />
+      break
+    case 'dev-parts':
       page = <DevKit />
+      break
+    case 'dev-camera':
+      page = route.space === 'atmosphere-nerve' ? <Studio space="atmosphere" nerve /> : route.space in SPACES ? <Studio space={route.space as SpaceId} tools={route.space !== 'atmosphere' || !!new URLSearchParams(location.search).get('tools')} /> : <NotFound />
       break
     case 'dev':
       page = <DevIndex />

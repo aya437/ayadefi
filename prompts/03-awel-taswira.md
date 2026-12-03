@@ -1,5 +1,7 @@
 # Prompt 03: the first frame, the video handoff, the entrance
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. The dome is the **cell body** and its ribs are **dendrite roots** (use `src/kit/three/nerve` growth and living material above 3.5 m); the causeway is an **axon**: its low lanterns are rings and the signal jumps from lantern to lantern towards the door; the door is a **synapse** (`Synapse`); the water is spinal fluid.
+
 You are the art director of the first ten seconds. The judges decide here. The **last frame of the intro video is the first frame of the live site**: nobody must see where the film ends and the world begins.
 
 **Read:** `docs/DIRECTION.md` §1, 4, 5 and `docs/CINEMA.md` C. Look closely at `reference/images/alive.webp` (the ambition). Then `src/museum/MapScene.tsx` and `Intro.tsx`, both replaced here.

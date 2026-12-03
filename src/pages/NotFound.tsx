@@ -7,8 +7,8 @@ export function NotFound() {
     <main className="page page--center">
       <MoonIcon phase={0.05} size={64} />
       <h1>Rien ne va plus.</h1>
-      <p>Cette salle n’existe pas, ou elle a été oubliée. La banque ne prend plus de mise ici.</p>
-      <Button variant="primary" onClick={() => navigate('/')}>Retour au plan du musée</Button>
+      <p>Cette salle n’existe pas. Ou plus.</p>
+      <Button variant="primary" onClick={() => navigate('/')}>Retour au hall</Button>
     </main>
   )
 }

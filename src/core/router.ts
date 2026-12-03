@@ -22,6 +22,8 @@ export type Route =
   | { name: 'credits' }
   | { name: 'dev' }
   | { name: 'dev-kit' }
+  | { name: 'dev-parts' }
+  | { name: 'dev-camera'; space: string }
   | { name: 'dev-room'; room: RoomId }
   | { name: 'not-found' }
 
@@ -32,6 +34,11 @@ export function parseRoute(pathname: string): Route {
   if (path === '/credits') return { name: 'credits' }
   if (path === '/dev') return { name: 'dev' }
   if (path === '/dev/kit') return { name: 'dev-kit' }
+  if (path === '/dev/kit/parts') return { name: 'dev-parts' }
+  if (path === '/dev/atmosphere') return { name: 'dev-camera', space: 'atmosphere' }
+  if (path === '/dev/nerve') return { name: 'dev-camera', space: 'atmosphere-nerve' }
+  const cam = path.match(/^\/dev\/camera\/([a-z0-9-]+)$/)
+  if (cam) return { name: 'dev-camera', space: cam[1] }
   let m = path.match(/^\/salle\/([123])$/)
   if (m) return { name: 'room', room: `salle-${m[1]}` as RoomId }
   m = path.match(/^\/memoire\/([a-z0-9-]+)$/)

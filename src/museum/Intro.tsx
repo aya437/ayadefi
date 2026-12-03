@@ -5,6 +5,7 @@ import { sfx, startHeartbeat } from '../core/audio'
 import { skipLine, speak } from '../core/speak'
 import { useProgress, useSettings } from '../core/store'
 import { Button } from '../kit'
+import { OPENING, UI } from '../content/texts'
 
 let videoCheck: Promise<boolean> | null = null
 const hasVideo = () =>
@@ -101,13 +102,14 @@ export function Intro({ onDone }: { onDone: () => void }) {
           <circle ref={spark} r="26" fill="url(#spark)" />
         </svg>
       )}
+      {mode === 'live' && <p className="intro__line">{OPENING}</p>}
       <div className="intro__actions">
         {mode === 'video' && (
           <Button onClick={() => { setMuted(false); if (video.current) video.current.muted = false; useSettings.getState().set({ sound: true }) }}>
-            {muted ? 'Activer le son' : 'Son activé'}
+            {muted ? 'Le son' : 'Son activé'}
           </Button>
         )}
-        <Button onClick={finish}>Passer</Button>
+        <Button onClick={finish}>{UI.skip}</Button>
       </div>
     </div>
   )

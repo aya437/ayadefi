@@ -8,6 +8,7 @@ import { sfx } from '../core/audio'
 import { Button, Timer } from '../kit'
 import { loadTrial } from './RoomScene'
 import { passTrial } from './unlock'
+import { UI } from '../content/texts'
 
 export function Quiz() {
   const room = useUi((s) => s.quizFor)
@@ -47,7 +48,7 @@ export function Quiz() {
     setState(next)
     if (next.lastCorrect === false) {
       sfx('fail')
-      announce('Ce n’est pas la bonne réponse.')
+      announce(UI.wrongAnswer)
     } else sfx('click')
     if (next.status === 'passed') {
       close()

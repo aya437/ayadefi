@@ -30,6 +30,8 @@ export interface VaultProps {
   accent?: string
   /** an opening (arch) at the back, where the visitor came in */
   door?: boolean
+  /** where the opening is, as a fraction of a turn (0.25 = +Z, the visitor's side) */
+  doorAt?: number
   /** floating dust (off for small pods on the map) */
   dust?: boolean
   /** thickness of the ribs at the floor */
@@ -38,7 +40,7 @@ export interface VaultProps {
 }
 
 /** A domed room: tapered pearl ribs that flow into the crown, a glass skin, an arcade, a dark floor. */
-export function NeuronVault({ radius = 7, height = 7.5, ribs = 10, memory = 1, accent, door = true, dust = true, ribRadius = 0.32, children }: VaultProps) {
+export function NeuronVault({ radius = 7, height = 7.5, ribs = 10, memory = 1, accent, door = true, doorAt = 0.75, dust = true, ribRadius = 0.32, children }: VaultProps) {
   const ribGeos = useMemo(
     () =>
       Array.from({ length: ribs }, (_, i) => {
@@ -78,7 +80,7 @@ export function NeuronVault({ radius = 7, height = 7.5, ribs = 10, memory = 1, a
       ))}
       <mesh geometry={skin} material={glassMaterial(memory, 0.5)} renderOrder={2} />
       {arcade.map(({ a, pos }, i) =>
-        door && i === Math.round(ribs * 0.75) % ribs ? null : (
+        door && i === Math.round(ribs * doorAt) % ribs ? null : (
           <Arch key={i} width={archW} height={2.6} memory={memory} position={pos} rotation={[0, -a + Math.PI / 2, 0]} thick={0.14} depth={0.3} />
         ),
       )}

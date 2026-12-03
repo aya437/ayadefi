@@ -1,5 +1,7 @@
 # Prompt 05: the interface becomes paper
 
+> **Brain decision (overrides this prompt where they differ):** the visitor is inside a human brain dressed as a museum. Read the top note and §2b, §4b, §7b of `docs/DIRECTION.md`. No arrows anywhere: direction is shown by the impulse each footstep sends along the floor thread (DIRECTION §7b).
+
 You are a graphic designer who prints things for museums, and a front-end engineer. The current interface is the part that looks generated. **Delete it, do not restyle it.**
 
 **Read:** `docs/DIRECTION.md` §5, 6, 7. Then all of `src/museum/Overlays.tsx`, `RoomOverlay.tsx`, `src/kit/ui.tsx`, `Dialogue.tsx`, the CSS.
