@@ -6,6 +6,7 @@ import type { Level } from '../../../core/progress'
 import type { QuizOptionId, TurnTelemetry } from '../detectiveEngine'
 import { evaluateStatelessInspecteur, isAnthropicConfigured } from './llmService'
 import { SessionStore } from './sessionStore'
+import { TEST_HTML } from './testPage'
 
 const MAX_BODY_BYTES = 8192
 const RATE_LIMIT_WINDOW_MS = 3_600_000
@@ -92,6 +93,40 @@ export function createSalle2Server(options: Salle2ServerOptions = {}): Server {
     const path = reqUrl.pathname
 
     try {
+      if (method === 'GET' && (path === '/test' || path === '/play')) {
+        res.writeHead(200, {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'no-store',
+        })
+        res.end(TEST_HTML)
+        return
+      }
+
+      if (method === 'GET' && path === '/') {
+        sendJson(
+          res,
+          200,
+          {
+            ok: true,
+            service: 'Inspecteur Turing-46 · Backend Node.js (Salle 2 : To IA or not to BE)',
+            mode: isAnthropicConfigured() ? 'anthropic' : 'offline-forensic',
+            testUI: '/test',
+            endpoints: {
+              testPage: 'GET /test',
+              health: 'GET /api/salle-2/health',
+              journal: 'GET /api/salle-2/journal?turn=1..6',
+              start: 'POST /api/salle-2/start',
+              answer: 'POST /api/salle-2/answer',
+              confess: 'POST /api/salle-2/confess',
+              quit: 'POST /api/salle-2/quit',
+              inspecteur: 'POST /api/salle-2/inspecteur',
+            },
+          },
+          allowedOrigin,
+        )
+        return
+      }
+
       if (method === 'GET' && path === '/api/salle-2/health') {
         sendJson(
           res,
@@ -110,7 +145,8 @@ export function createSalle2Server(options: Salle2ServerOptions = {}): Server {
       if (method === 'GET' && path === '/api/salle-2/journal') {
         const turnRaw = reqUrl.searchParams.get('turn')
         const turnNum = turnRaw ? Number(turnRaw) : undefined
-        sendJson(res, 200, store.getJournal(Number.isFinite(turnNum) ? turnNum : undefined), allowedOrigin)
+        const sessionId = reqUrl.searchParams.get('sessionId') ?? undefined
+        sendJson(res, 200, store.getJournal(Number.isFinite(turnNum) ? turnNum : undefined, sessionId), allowedOrigin)
         return
       }
 
@@ -121,7 +157,9 @@ export function createSalle2Server(options: Salle2ServerOptions = {}): Server {
           return
         }
         const level = typeof body.data.level === 'string' ? (body.data.level as Level) : 'moyen'
-        sendJson(res, 201, store.start(level), allowedOrigin)
+        const v = body.data.variant
+        const forcedVariant = v === 0 || v === 1 || v === 2 || v === 3 ? v : undefined
+        sendJson(res, 201, store.start(level, forcedVariant), allowedOrigin)
         return
       }
 

@@ -4,16 +4,24 @@ import type { Level } from '../../../core/progress'
 import {
   INTERROGATION_STEPS,
   MUSEUM_JOURNAL,
+  PUZZLE_TYPES,
   buildForensicSummary,
   buildQuestionForTurn,
   computeTelemetryStats,
   getJournalEventForTurn,
+  getStepVariant,
+  type GameConfig,
+  type GameType,
   type JournalEvent,
+  type PuzzleType,
   type QuizOption,
   type QuizOptionId,
   type TurnNumber,
   type TurnRecord,
   type TurnTelemetry,
+  type VariantFormat,
+  type VariantIndex,
+  type VariantPlan,
 } from '../detectiveEngine'
 import { evaluateTurnWithAI } from './llmService'
 
@@ -24,6 +32,7 @@ export interface InterrogationSession {
   level: Level
   turn: TurnNumber
   status: SessionStatus
+  variants: VariantPlan
   history: TurnRecord[]
   createdAt: number
   updatedAt: number
@@ -38,12 +47,15 @@ export interface StartSessionResult {
   levelNumber: 1 | 2 | 3
   levelTitle: string
   topicLabel: string
+  format: VariantFormat
+  variantSet: VariantPlan
   openingLine: string
   question: string
   journalEventId: string
   suspicion: number
   easyHint: string | null
   quizOptions?: QuizOption[]
+  game?: GameConfig
 }
 
 export interface SubmitAnswerResult {
@@ -55,6 +67,7 @@ export interface SubmitAnswerResult {
   levelNumber: 1 | 2 | 3
   levelTitle: string
   topicLabel: string
+  nextFormat: VariantFormat | null
   source: 'anthropic' | 'offline-forensic'
   reply: string
   suspicion: number
@@ -65,6 +78,7 @@ export interface SubmitAnswerResult {
   nextQuestion: string | null
   nextJournalEventId: string | null
   quizOptions?: QuizOption[]
+  nextGame?: GameConfig
   easyHint: string | null
   verdict: (Verdict & { verdictLabel: string; forensicSummary: string; totalPastes: number; avgTypingSec: number | null }) | null
   canPass: boolean
@@ -73,8 +87,55 @@ export interface SubmitAnswerResult {
 const SESSION_TTL_MS = 60 * 60 * 1000
 const MAX_SESSIONS = 1000
 
+function shuffledDeck(): VariantIndex[] {
+  const arr: VariantIndex[] = [0, 1, 2, 3]
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr
+}
+
 export class SessionStore {
   private readonly sessions = new Map<string, InterrogationSession>()
+  private readonly turnDecks: Record<TurnNumber, VariantIndex[]> = {
+    1: shuffledDeck(),
+    2: shuffledDeck(),
+    3: shuffledDeck(),
+    4: shuffledDeck(),
+    5: shuffledDeck(),
+    6: shuffledDeck(),
+  }
+
+  private drawVariant(turn: TurnNumber): VariantIndex {
+    const deck = this.turnDecks[turn]
+    if (deck.length === 0) {
+      this.turnDecks[turn] = shuffledDeck()
+    }
+    return this.turnDecks[turn].pop() ?? 0
+  }
+
+  private buildVariantPlan(forcedVariant?: VariantIndex): VariantPlan {
+    if (forcedVariant !== undefined) {
+      return {
+        1: forcedVariant,
+        2: forcedVariant,
+        3: forcedVariant,
+        4: forcedVariant,
+        5: forcedVariant,
+        6: forcedVariant,
+      }
+    }
+    const turn3And4 = this.drawVariant(3)
+    return {
+      1: this.drawVariant(1),
+      2: this.drawVariant(2),
+      3: turn3And4,
+      4: turn3And4, // Keep Turn 4 paired with Turn 3's quiz topic & archive!
+      5: this.drawVariant(5),
+      6: this.drawVariant(6),
+    }
+  }
 
   private prune() {
     const now = Date.now()
@@ -99,9 +160,10 @@ export class SessionStore {
     return this.sessions.get(sessionId)
   }
 
-  start(level: Level = 'moyen'): StartSessionResult {
+  start(level: Level = 'moyen', forcedVariant?: VariantIndex): StartSessionResult {
     this.prune()
     const validLevel: Level = ['facile', 'moyen', 'difficile'].includes(level) ? level : 'moyen'
+    const variants = this.buildVariantPlan(forcedVariant)
     const id = randomUUID()
     const now = Date.now()
     const session: InterrogationSession = {
@@ -109,6 +171,7 @@ export class SessionStore {
       level: validLevel,
       turn: 1,
       status: 'active',
+      variants,
       history: [],
       createdAt: now,
       updatedAt: now,
@@ -116,6 +179,7 @@ export class SessionStore {
     this.sessions.set(id, session)
 
     const step = INTERROGATION_STEPS[1]
+    const variant = getStepVariant(1, variants)
     const baseSuspicion = validLevel === 'difficile' ? 56 : validLevel === 'facile' ? 42 : 50
     return {
       sessionId: id,
@@ -125,13 +189,16 @@ export class SessionStore {
       totalTurns: 6,
       levelNumber: step.levelNumber,
       levelTitle: step.levelTitle,
-      topicLabel: step.topicLabel,
+      topicLabel: variant.topicLabel,
+      format: variant.format,
+      variantSet: variants,
       openingLine: 'Inspecteur Turing-46. Asseyez-vous. Je vérifie que vous êtes humain.',
-      question: buildQuestionForTurn(1, []),
-      journalEventId: step.eventId,
+      question: buildQuestionForTurn(1, [], variants),
+      journalEventId: variant.journalEventId,
       suspicion: baseSuspicion,
-      easyHint: validLevel === 'facile' ? step.easyHint : null,
-      quizOptions: step.quizOptions,
+      easyHint: validLevel === 'facile' ? variant.easyHint : null,
+      quizOptions: variant.quizOptions,
+      game: variant.game,
     }
   }
 
@@ -153,9 +220,21 @@ export class SessionStore {
 
     const currentTurn = session.turn
     const currentStep = INTERROGATION_STEPS[currentTurn]
-    if (currentStep.quizOptions && !['A', 'B', 'C'].includes(quizOption ?? '')) {
+    const currentVariant = getStepVariant(currentTurn, session.variants)
+    if (currentVariant.quizOptions && !['A', 'B', 'C'].includes(quizOption ?? '')) {
       return { ok: false, status: 400, error: 'Au tour 3, choisissez l’option A, B ou C avant d’envoyer.' }
     }
+
+    const validGameTypes: GameType[] = [
+      'blitz-vf',
+      'mot-interdit',
+      'mot-3s',
+      'recopie',
+      'pile-ou-face',
+      'humain-ou-ia',
+      'reflexe',
+      ...PUZZLE_TYPES,
+    ]
 
     const telemetry: TurnTelemetry = {
       ms:
@@ -177,25 +256,100 @@ export class SessionStore {
         typeof rawTelemetry?.keystrokes === 'number' && rawTelemetry.keystrokes >= 0
           ? Math.round(rawTelemetry.keystrokes)
           : answer.length,
+      journalTamperCount:
+        typeof rawTelemetry?.journalTamperCount === 'number' && rawTelemetry.journalTamperCount >= 0
+          ? Math.round(rawTelemetry.journalTamperCount)
+          : 0,
+      gameType:
+        typeof rawTelemetry?.gameType === 'string' && validGameTypes.includes(rawTelemetry.gameType as GameType)
+          ? (rawTelemetry.gameType as GameType)
+          : undefined,
+      gameMs:
+        typeof rawTelemetry?.gameMs === 'number' && Number.isFinite(rawTelemetry.gameMs) && rawTelemetry.gameMs >= 0
+          ? Math.min(3_600_000, Math.round(rawTelemetry.gameMs))
+          : undefined,
+      reactionTimesMs: Array.isArray(rawTelemetry?.reactionTimesMs)
+        ? rawTelemetry.reactionTimesMs
+            .filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0)
+            .slice(0, 10)
+            .map((n) => Math.min(60_000, Math.round(n)))
+        : undefined,
+      gameErrors:
+        typeof rawTelemetry?.gameErrors === 'number' && Number.isFinite(rawTelemetry.gameErrors) && rawTelemetry.gameErrors >= 0
+          ? Math.round(rawTelemetry.gameErrors)
+          : undefined,
+      gameScore:
+        typeof rawTelemetry?.gameScore === 'number' && Number.isFinite(rawTelemetry.gameScore) && rawTelemetry.gameScore >= 0
+          ? Math.round(rawTelemetry.gameScore)
+          : undefined,
+      puzzleType:
+        typeof rawTelemetry?.puzzleType === 'string' && (PUZZLE_TYPES as readonly string[]).includes(rawTelemetry.puzzleType)
+          ? (rawTelemetry.puzzleType as PuzzleType)
+          : undefined,
+      attempts:
+        typeof rawTelemetry?.attempts === 'number' && Number.isFinite(rawTelemetry.attempts) && rawTelemetry.attempts >= 0
+          ? Math.min(50, Math.round(rawTelemetry.attempts))
+          : undefined,
+      attemptTimesMs: Array.isArray(rawTelemetry?.attemptTimesMs)
+        ? rawTelemetry.attemptTimesMs
+            .filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0)
+            .slice(0, 26)
+            .map((n) => Math.min(120_000, Math.round(n)))
+        : undefined,
+      hintsUsed:
+        typeof rawTelemetry?.hintsUsed === 'number' && Number.isFinite(rawTelemetry.hintsUsed) && rawTelemetry.hintsUsed >= 0
+          ? Math.min(10, Math.round(rawTelemetry.hintsUsed))
+          : undefined,
+      solved: typeof rawTelemetry?.solved === 'boolean' ? rawTelemetry.solved : undefined,
+      totalMs:
+        typeof rawTelemetry?.totalMs === 'number' && Number.isFinite(rawTelemetry.totalMs) && rawTelemetry.totalMs >= 0
+          ? Math.min(3_600_000, Math.round(rawTelemetry.totalMs))
+          : undefined,
+      wrongLetters: Array.isArray(rawTelemetry?.wrongLetters)
+        ? rawTelemetry.wrongLetters
+            .filter((c): c is string => typeof c === 'string' && c.length > 0 && c.length <= 2)
+            .slice(0, 15)
+        : undefined,
+      gameMeta:
+        typeof rawTelemetry?.gameMeta === 'object' && rawTelemetry.gameMeta !== null
+          ? {
+              forbiddenBroken:
+                typeof rawTelemetry.gameMeta.forbiddenBroken === 'boolean'
+                  ? rawTelemetry.gameMeta.forbiddenBroken
+                  : undefined,
+              coinSequence: Array.isArray(rawTelemetry.gameMeta.coinSequence)
+                ? rawTelemetry.gameMeta.coinSequence.filter((v): v is 'Pile' | 'Face' => v === 'Pile' || v === 'Face').slice(0, 5)
+                : undefined,
+              humanOrAiPick:
+                rawTelemetry.gameMeta.humanOrAiPick === 'A' || rawTelemetry.gameMeta.humanOrAiPick === 'B'
+                  ? rawTelemetry.gameMeta.humanOrAiPick
+                  : undefined,
+              copyExactMatch:
+                typeof rawTelemetry.gameMeta.copyExactMatch === 'boolean'
+                  ? rawTelemetry.gameMeta.copyExactMatch
+                  : undefined,
+            }
+          : undefined,
     }
 
-    const askedQuestion = buildQuestionForTurn(currentTurn, session.history)
+    const askedQuestion = buildQuestionForTurn(currentTurn, session.history, session.variants)
     const { output, source } = await evaluateTurnWithAI({
       turn: currentTurn,
       answer,
-      quizOption: currentStep.quizOptions ? quizOption : undefined,
+      quizOption: currentVariant.quizOptions ? quizOption : undefined,
       telemetry,
       level: session.level,
       history: session.history,
+      variants: session.variants,
     })
 
     const record: TurnRecord = {
       turn: currentTurn,
       levelNumber: currentStep.levelNumber,
-      eventId: currentStep.eventId,
+      eventId: currentVariant.eventId,
       question: askedQuestion,
       answer,
-      quizOption: currentStep.quizOptions ? quizOption : undefined,
+      quizOption: currentVariant.quizOptions ? quizOption : undefined,
       telemetry,
       output,
     }
@@ -216,7 +370,13 @@ export class SessionStore {
         doubt: 'Je peux me tromper : la frontière entre humain fatigué et machine bien entraînée reste mince.',
       }
       const { totalPastes, avgTypingSec } = computeTelemetryStats(session.history)
-      const forensicSummary = buildForensicSummary(session.history, fallbackVerdict, totalPastes, avgTypingSec)
+      const forensicSummary = buildForensicSummary(
+        session.history,
+        fallbackVerdict,
+        totalPastes,
+        avgTypingSec,
+        session.variants,
+      )
       const verdictLabel =
         fallbackVerdict.kind === 'human'
           ? 'HUMAIN CERTIFIÉ'
@@ -234,7 +394,8 @@ export class SessionStore {
           totalTurns: 6,
           levelNumber: currentStep.levelNumber,
           levelTitle: currentStep.levelTitle,
-          topicLabel: currentStep.topicLabel,
+          topicLabel: currentVariant.topicLabel,
+          nextFormat: null,
           source,
           reply: output.reply,
           suspicion: output.suspicion,
@@ -260,7 +421,8 @@ export class SessionStore {
     const nextTurn = (currentTurn + 1) as TurnNumber
     session.turn = nextTurn
     const nextStep = INTERROGATION_STEPS[nextTurn]
-    const nextQuestion = output.question ?? buildQuestionForTurn(nextTurn, session.history)
+    const nextVariant = getStepVariant(nextTurn, session.variants)
+    const nextQuestion = output.question ?? buildQuestionForTurn(nextTurn, session.history, session.variants)
 
     return {
       ok: true,
@@ -272,7 +434,8 @@ export class SessionStore {
         totalTurns: 6,
         levelNumber: nextStep.levelNumber,
         levelTitle: nextStep.levelTitle,
-        topicLabel: nextStep.topicLabel,
+        topicLabel: nextVariant.topicLabel,
+        nextFormat: nextVariant.format,
         source,
         reply: output.reply,
         suspicion: output.suspicion,
@@ -281,9 +444,10 @@ export class SessionStore {
         tooPerfect: output.tooPerfect,
         clue: output.clue,
         nextQuestion,
-        nextJournalEventId: nextStep.eventId,
-        quizOptions: nextStep.quizOptions,
-        easyHint: session.level === 'facile' ? nextStep.easyHint : null,
+        nextJournalEventId: nextVariant.journalEventId,
+        quizOptions: nextVariant.quizOptions,
+        nextGame: nextVariant.game,
+        easyHint: session.level === 'facile' ? nextVariant.easyHint : null,
         verdict: null,
         canPass: false,
       },
@@ -336,18 +500,25 @@ export class SessionStore {
     }
   }
 
-  getJournal(turnParam?: number): {
+  getJournal(
+    turnParam?: number,
+    sessionId?: string,
+  ): {
     schemaVersion: number
     journalTitle: string
     journalSubtitle: string
     highlightedEventId: string | null
     events: JournalEvent[]
   } {
-    const validTurn =
+    const session = sessionId ? this.getSession(sessionId) : undefined
+    const effectiveTurn =
       typeof turnParam === 'number' && turnParam >= 1 && turnParam <= 6
         ? (turnParam as TurnNumber)
-        : null
-    const highlighted = validTurn ? getJournalEventForTurn(validTurn) : null
+        : session?.turn ?? null
+
+    const highlighted = effectiveTurn
+      ? getJournalEventForTurn(effectiveTurn, session?.variants)
+      : null
     const events = highlighted
       ? [highlighted, ...MUSEUM_JOURNAL.events.filter((e) => e.id !== highlighted.id)]
       : MUSEUM_JOURNAL.events

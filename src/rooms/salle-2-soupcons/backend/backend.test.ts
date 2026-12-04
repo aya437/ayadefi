@@ -33,6 +33,17 @@ async function postJson<T>(path: string, body: unknown): Promise<{ status: numbe
 }
 
 describe('salle-2 Node HTTP backend', () => {
+  it('serves the temporary HTML test UI on GET /test', async () => {
+    const res = await fetch(`${baseUrl}/test`)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('text/html')
+    const html = await res.text()
+    expect(html).toContain('Inspecteur Turing-46')
+    expect(html).toContain('/api/salle-2/start')
+    expect(html).toContain('user-select: none')
+    expect(html).toContain('journalTamperCount')
+  })
+
   it('serves health and expandable Museum Journal with turn highlighting', async () => {
     const healthRes = await fetch(`${baseUrl}/api/salle-2/health`)
     expect(healthRes.status).toBe(200)
@@ -51,13 +62,101 @@ describe('salle-2 Node HTTP backend', () => {
     expect(journal.events.length).toBeGreaterThanOrEqual(6)
   })
 
+  it('rotates through 4 distinct randomized question sets across 4 consecutive sessions', async () => {
+    const q1Set = new Set<string>()
+    const variant1Set = new Set<number>()
+    const variant3Set = new Set<number>()
+    for (let i = 0; i < 4; i++) {
+      const s = await postJson<{
+        sessionId: string
+        question: string
+        variantSet: Record<string, number>
+      }>('/api/salle-2/start', { level: 'moyen' })
+      expect(s.status).toBe(201)
+      q1Set.add(s.data.question)
+      variant1Set.add(s.data.variantSet['1'])
+      variant3Set.add(s.data.variantSet['3'])
+    }
+    expect(q1Set.size).toBe(4)
+    expect(variant1Set.size).toBe(4)
+    expect(variant3Set.size).toBe(4)
+  })
+
+  it('accepts game telemetry payloads and keeps old telemetry payloads working', async () => {
+    // Old telemetry payload without game fields on variant 0
+    const sOld = await postJson<{ sessionId: string }>('/api/salle-2/start', { level: 'moyen', variant: 0 })
+    const oldRes = await postJson<{ nextTurn: number; suspicion: number }>('/api/salle-2/answer', {
+      sessionId: sOld.data.sessionId,
+      answer: 'six doigts',
+      telemetry: { ms: 4200, pasted: false, keystrokes: 10 },
+    })
+    expect(oldRes.status).toBe(200)
+    expect(oldRes.data.nextTurn).toBe(2)
+
+    // New game payload on variant 1 (Turn 1 = blitz-vf)
+    const sGame = await postJson<{
+      sessionId: string
+      format: string
+      game?: { type: string }
+    }>('/api/salle-2/start', { level: 'moyen', variant: 1 })
+    expect(sGame.status).toBe(201)
+    expect(sGame.data.format).toBe('game')
+    expect(sGame.data.game?.type).toBe('blitz-vf')
+
+    const gameRes = await postJson<{ nextTurn: number; suspicion: number }>('/api/salle-2/answer', {
+      sessionId: sGame.data.sessionId,
+      answer: 'Blitz : 5/5 (1 s).',
+      telemetry: {
+        ms: 1050,
+        pasted: false,
+        keystrokes: 5,
+        gameType: 'blitz-vf',
+        gameMs: 1050,
+        reactionTimesMs: [200, 210, 205, 215, 220],
+        gameErrors: 0,
+        gameScore: 5,
+      },
+    })
+    expect(gameRes.status).toBe(200)
+    expect(gameRes.data.suspicion).toBeGreaterThan(55)
+
+    // New puzzle payload on variant 2 (Turn 1 = anagramme)
+    const sPuzzle = await postJson<{
+      sessionId: string
+      format: string
+      game?: { type: string }
+    }>('/api/salle-2/start', { level: 'moyen', variant: 2 })
+    expect(sPuzzle.status).toBe(201)
+    expect(sPuzzle.data.format).toBe('game')
+    expect(sPuzzle.data.game?.type).toBe('anagramme')
+
+    const puzzleRes = await postJson<{ nextTurn: number; suspicion: number }>('/api/salle-2/answer', {
+      sessionId: sPuzzle.data.sessionId,
+      answer: 'doigts',
+      telemetry: {
+        ms: 6800,
+        pasted: false,
+        keystrokes: 12,
+        puzzleType: 'anagramme',
+        attempts: 2,
+        attemptTimesMs: [3200, 3600],
+        hintsUsed: 0,
+        solved: true,
+        totalMs: 6800,
+      },
+    })
+    expect(puzzleRes.status).toBe(200)
+    expect(puzzleRes.data.nextTurn).toBe(2)
+    expect(puzzleRes.data.suspicion).toBeLessThan(50)
+  })
+
   it('completes a full 6-turn human interrogation and issues automatic verdict + confession', async () => {
     const start = await postJson<{
       sessionId: string
       turn: number
       question: string
       journalEventId: string
-    }>('/api/salle-2/start', { level: 'facile' })
+    }>('/api/salle-2/start', { level: 'facile', variant: 0 })
     expect(start.status).toBe(201)
     expect(start.data.turn).toBe(1)
     expect(start.data.journalEventId).toBe('gen-ai')
@@ -100,8 +199,8 @@ describe('salle-2 Node HTTP backend', () => {
 
     const t4 = await postJson<{ nextTurn: number }>('/api/salle-2/answer', {
       sessionId: sid,
-      answer: 'applaudir au balcon ou faire son pain au levain haha',
-      telemetry: { ms: 6200, pasted: false, keystrokes: 49 },
+      answer: 'bah un bas de pyjama mdr',
+      telemetry: { ms: 6200, pasted: false, keystrokes: 24 },
     })
     expect(t4.status).toBe(200)
     expect(t4.data.nextTurn).toBe(5)
@@ -143,7 +242,7 @@ describe('salle-2 Node HTTP backend', () => {
   })
 
   it('detects copy-pasted AI answers via hidden telemetry and allows quitting anytime', async () => {
-    const startAi = await postJson<{ sessionId: string }>('/api/salle-2/start', { level: 'difficile' })
+    const startAi = await postJson<{ sessionId: string }>('/api/salle-2/start', { level: 'difficile', variant: 0 })
     const sid = startAi.data.sessionId
 
     const aiPayloads = [
